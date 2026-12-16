@@ -3,8 +3,8 @@
 const VIEWS={},AFTER={};
 let claimTimer=null,brandTimer=null,io=[];
 const HS={g:'mujer'},PS={sz:'',qty:1,calc:{m:'',fit:'normal',u:8,mo:12,sz:''},pid:''};
-let F={key:'',sel:{},g:'',sort:'rel',page:1,max:200,q:'',panel:false};
-function resetF(key){F={key,sel:{},g:F.q&&key==='buscar'?'':'',sort:'rel',page:1,max:200,q:key==='buscar'?F.q:'',panel:false}}
+let F={key:'',sel:{},tog:{},g:'',sort:'rel',page:1,min:0,max:200,q:'',panel:false,open:[],shut:[]};
+function resetF(key){F={key,sel:{},tog:{},g:'',sort:'rel',page:1,min:0,max:200,q:key==='buscar'?F.q:'',panel:false,open:[],shut:[]}}
 
 /* ---------- cabecera ---------- */
 const MENU=()=>{const dto=P.some(sale);return[{t:'Mujer',u:'cat-mujer',mega:'mujer'},{t:'Hombre',u:'cat-hombre',mega:'hombre'},{t:'Accesorios',u:'cat-accesorios'},{t:'Marcas',u:'marcas'},...(dto?[{t:'Descuentos',u:'descuentos'}]:[]),{t:'Nosotros',u:'nosotros'},{t:'Tiendas',u:'tiendas'},{t:'Contacto',u:'contacto'}]};
@@ -23,7 +23,7 @@ function chrome(){const u=me(),t=cartTotals(),nf=D().fav.length;
  <a class="phone" href="tel:${ph.tel.replace(/\s/g,'')}"><span>¿Hablamos?</span><b>${ph.tel}</b></a>
  <button class="ib mob" data-a="mobsearch" aria-label="Buscar">${ic("search")}</button>${icons}`;
  $('#band').innerHTML=`<div class="bl"><a class="logo" href="#inicio" aria-label="Tramas, inicio"><span class="rd">T</span></a></div><ul id="mnu">${MENU().map(m=>`<li><a href="#${m.u}">${m.t}</a>${m.mega?megaHTML(m.mega):''}</li>`).join('')}</ul>
- <div class="br" style="margin-left:auto;color:var(--bandx)"><a class="ib ph" href="tel:${ph.tel.replace(/\s/g,'')}" aria-label="Llamar al ${ph.tel}">${ic('phone')}</a><span class="help">¿Necesitas ayuda? Contáctanos</span><button class="ib" data-a="expand" aria-label="Buscar">${ic('search')}</button>${icons}</div>`;
+ <div class="br" style="margin-left:auto;color:var(--bandx)"><a class="ib phb" href="tel:${ph.tel.replace(/\s/g,'')}" aria-label="Llamar al ${ph.tel}">${ic('phone')}</a><span class="help">¿Necesitas ayuda? Contáctanos</span><button class="ib" data-a="expand" aria-label="Buscar">${ic('search')}</button>${icons}</div>`;
  $('#ft').innerHTML=footer();document.body.classList.toggle('hasbar',route().n==='producto')}
 function footer(){return`<div><a class="logo" href="#inicio" style="color:inherit"><span class="rd">T</span>Tramas</a><p style="margin-top:10px;max-width:320px">Tienda de ropa ficticia de demostración. Ropa básica para mujer y hombre.</p></div>
  <div><b>Tienda</b><a href="#tienda">Toda la tienda</a><a href="#cat-mujer">Mujer</a><a href="#cat-hombre">Hombre</a><a href="#marcas">Marcas</a><a href="#nosotros">Nosotros</a><a href="#tiendas">Tiendas</a><a href="#contacto">Contacto</a></div>
@@ -84,30 +84,45 @@ function startBrands(){clearInterval(brandTimer);const b=$('#brands');if(!b)retu
 /* ---------- listados ---------- */
 const mapMat=p=>{const t=fichaOf(p).mat.map(m=>norm(m[0])).join(' ');return MATS.filter(m=>t.includes(norm(m).slice(0,4)))};
 const FACETS=[
-{k:'cat',l:'Categorías',b:1,get:p=>HIDDEN_CATS.includes(p.c)?[]:[p.c],lab:v=>catName(v)},
+{k:'cat',l:'Tipo de producto',b:1,get:p=>HIDDEN_CATS.includes(p.c)?[]:[p.c],lab:v=>catName(v)},
 {k:'marca',l:'Marca',b:1,get:p=>[p.b],lab:v=>(BRANDS.find(b=>b.id===v)||{}).n||v},
-{k:'talla',l:'Talla disponible',get:p=>p.t==='s'?[]:p.sizes.filter(s=>stockOf(p,s)>0)},
-{k:'mat',l:'Material',get:mapMat},
+{k:'talla',l:'Talla disponible',ui:'size',get:p=>p.t==='s'?[]:p.sizes.filter(s=>stockOf(p,s)>0)},
 {k:'corte',l:'Corte',get:p=>[{pequeno:'Ajustado',grande:'Holgado',normal:'Regular'}[p.fit]]},
+{k:'color',l:'Color',ui:'color',get:p=>p.col},
+{k:'disp',l:'Disponibilidad',get:p=>[inStock(p)?'En stock':'Agotado']},
+{k:'mat',l:'Material',get:mapMat},
 {k:'temp',l:'Temporada',get:p=>[p.te]},
-{k:'color',l:'Color',get:p=>p.col},
 {k:'ocas',l:'Ocasión',get:p=>p.oc},
 {k:'carac',l:'Características',get:p=>p.car}];
-function applyF(list,skip){return list.filter(p=>{if(F.g&&!p.g.includes(F.g))return false;if(p.p>F.max)return false;
+const TOGGLES=[['sale','Oferta',p=>sale(p)],['nuevo','Novedad',p=>isNew(p)],['resp','Responsable',p=>!!p.s],['recog','Solo recogida',p=>!!p.pickup]];
+const pins=()=>D().pins||[];
+const popular=p=>parseInt(hash(p.id+'v').slice(0,3),36)%100;
+function applyF(list,skip){return list.filter(p=>{if(F.g&&!p.g.includes(F.g))return false;if(p.p>F.max||p.p<F.min)return false;
+ if(TOGGLES.some(t=>F.tog[t[0]]&&!t[2](p)))return false;
  return FACETS.every(f=>{if(f.k===skip)return true;const s=F.sel[f.k];return!s||!s.length||f.get(p).some(v=>s.includes(v))})})}
-function sortList(l){const a=[...l];if(F.sort==='pa')a.sort((x,y)=>x.p-y.p);else if(F.sort==='pd')a.sort((x,y)=>y.p-x.p);else if(F.sort==='nov')a.sort((x,y)=>(y.new||0)-(x.new||0)||(+y.id.slice(1))-(+x.id.slice(1)));return a}
+function sortList(l){const a=[...l];const idn=p=>+p.id.slice(1);if(F.sort==='pa')a.sort((x,y)=>x.p-y.p);else if(F.sort==='pd')a.sort((x,y)=>y.p-x.p);else if(F.sort==='nov')a.sort((x,y)=>idn(y)-idn(x));else if(F.sort==='old')a.sort((x,y)=>idn(x)-idn(y));else if(F.sort==='az')a.sort((x,y)=>x.n.localeCompare(y.n,'es'));else if(F.sort==='za')a.sort((x,y)=>y.n.localeCompare(x.n,'es'));else if(F.sort==='best')a.sort((x,y)=>popular(y)-popular(x));return a}
 function facetHTML(f,base){const vals=[...new Set(base.flatMap(f.get))].filter(Boolean);if(!vals.length)return'';
  vals.sort((a,b)=>f.k==='talla'?(TOPORD(a)-TOPORD(b)):String(f.lab?f.lab(a):a).localeCompare(String(f.lab?f.lab(b):b),'es'));
- const sel=F.sel[f.k]||[];return`<div class="fb"><h3>${f.l}</h3>${vals.length>6?`<input type="search" data-i="fs" data-k="${f.k}" placeholder="Buscar en ${f.l.toLowerCase()}" aria-label="Buscar en ${f.l}" style="margin-bottom:6px">`:''}<div class="opts" id="o-${f.k}">${vals.map(v=>{const n=applyF(base,f.k).filter(p=>f.get(p).includes(v)).length;const lab=f.lab?f.lab(v):v;return`<label class="chk" data-t="${esc(norm(lab))}"><input type="checkbox" data-i="fc" data-k="${f.k}" data-v="${esc(v)}" ${sel.includes(v)?'checked':''}><span>${esc(lab)}</span><span class="cnt">${n}</span></label>`}).join('')}</div></div>`}
+ const sel=F.sel[f.k]||[],pn=pins().includes(f.k);const open=sel.length>0||F.open.includes(f.k)||(pn&&!F.shut.includes(f.k));
+ const items=vals.map(v=>{const n=applyF(base,f.k).filter(p=>f.get(p).includes(v)).length;const lab=f.lab?f.lab(v):v;const ck=`<input type="checkbox" data-i="fc" data-k="${f.k}" data-v="${esc(v)}" ${sel.includes(v)?'checked':''}>`;
+  if(f.ui==='size')return`<label class="fchip" data-t="${esc(norm(lab))}">${ck}<span>${esc(lab)}</span><small>${n}</small></label>`;
+  if(f.ui==='color')return`<label class="chk" data-t="${esc(norm(lab))}">${ck}<span class="sw" style="background:${colHex(v)}" aria-hidden="true"></span><span>${esc(lab)}</span><span class="cnt">${n}</span></label>`;
+  return`<label class="chk" data-t="${esc(norm(lab))}">${ck}<span>${esc(lab)}</span><span class="cnt">${n}</span></label>`}).join('');
+ return`<details class="fb ${pn?'pinned':''}" data-fk="${f.k}" ${open?'open':''}><summary><span>${f.l}${sel.length?` <b class="nsel">${sel.length}</b>`:''}</span><button type="button" class="pin" data-a="fpin" data-id="${f.k}" aria-pressed="${pn}" aria-label="${pn?'Quitar de fijados':'Fijar'}: ${f.l}" title="${pn?'Quitar de fijados':'Fijar este filtro arriba'}">${ic('pin',18)}</button></summary>${vals.length>6&&f.ui!=='size'?`<input type="search" data-i="fs" data-k="${f.k}" placeholder="Buscar en ${f.l.toLowerCase()}" aria-label="Buscar en ${f.l}" style="margin:6px 0">`:''}<div class="opts ${f.ui==='size'?'szg':''}" id="o-${f.k}">${items}</div></details>`}
 const TOPORD=s=>{const a=['XS','S','M','L','XL','36','38','40','42','44'].indexOf(s);return a<0?99:a};
 function genSel(ctx){return`<div class="seg" role="group" aria-label="Elegir sección">${[['','Todos'],['mujer','Mujer'],['hombre','Hombre']].map(([k,l])=>`<button data-a="gen" data-id="${k}" aria-pressed="${(ctx.g||F.g||'')===k}">${l}</button>`).join('')}</div>`}
+function activeChips(){const c=[];FACETS.forEach(f=>(F.sel[f.k]||[]).forEach(v=>c.push([f.l+': '+(f.lab?f.lab(v):v),'fx',f.k,v])));TOGGLES.forEach(t=>{if(F.tog[t[0]])c.push([t[1],'ft',t[0],''])});if(F.min>0||F.max<200)c.push(['Precio: '+eur(F.min)+' – '+eur(F.max),'fp','','']);return c}
 function listing(ctx){const base=ctx.base;const baseG=F.g?base.filter(p=>p.g.includes(F.g)):base;const res=sortList(applyF(baseG));const per=12,pages=Math.max(1,Math.ceil(res.length/per));if(F.page>pages)F.page=pages;const pg=res.slice((F.page-1)*per,F.page*per);
- const nsel=Object.values(F.sel).reduce((a,s)=>a+s.length,0);
- const fb=FACETS.filter(f=>f.b).map(f=>facetHTML(f,baseG)).join('');const fo=FACETS.filter(f=>!f.b).map(f=>facetHTML(f,baseG)).join('');
+ const chips=activeChips(),nsel=chips.length;
+ const all=FACETS.map(f=>[f,facetHTML(f,baseG)]).filter(x=>x[1]);const pn=pins();
+ const pinned=all.filter(x=>pn.includes(x[0].k)).sort((a,b)=>pn.indexOf(a[0].k)-pn.indexOf(b[0].k)).map(x=>x[1]).join(''),rest=all.filter(x=>!pn.includes(x[0].k)).map(x=>x[1]).join('');
  const catsRes=ctx.key==='buscar'?`<div class="fb"><h3>Categorías de los resultados</h3><div class="pills">${[...new Set(res.map(p=>p.c))].filter(c=>!HIDDEN_CATS.includes(c)).map(c=>`<a href="#cat-${c==='accesorios'||c==='servicios'?c:(F.g||res.find(p=>p.c===c).g[0])+'-'+c}">${catName(c)}</a>`).join('')}</div></div>`:'';
  const gs=ctx.catId&&catNode(ctx.catId)&&catNode(ctx.catId).g?genSel({g:catNode(ctx.catId).g}):genSel({});
- return`<div class="lst" id="lstw"><div class="row" style="grid-column:1/-1">${wide()?'':`<button class="btn" data-a="fpanel">${ic('menu',18)}Filtros${nsel?' ('+nsel+')':''}</button>`}${gs}<span class="mut" style="margin-left:auto">${res.length} ${res.length===1?'producto':'productos'}</span><label class="sr" for="srt">Ordenar</label><select id="srt" data-i="sort" style="width:auto"><option value="rel" ${F.sort==='rel'?'selected':''}>Relevancia</option><option value="nov" ${F.sort==='nov'?'selected':''}>Novedades</option><option value="pa" ${F.sort==='pa'?'selected':''}>Precio: de menos a más</option><option value="pd" ${F.sort==='pd'?'selected':''}>Precio: de más a menos</option></select></div>
- <aside class="fbox" ${wide()||F.panel?'':'hidden'} aria-label="Filtros">${catsRes}${fb}<div class="fb"><h3>Precio máximo: ${eur(F.max)}</h3><input type="range" min="10" max="200" step="5" value="${F.max}" data-i="max" aria-label="Precio máximo" style="width:100%;min-height:44px"></div>${fo}${nsel||F.max<200?`<button class="btn" data-a="fclear">Quitar filtros</button>`:''}</aside>
+ const tg=`<div class="fb"><h3 class="sr">Ver solo</h3><div class="tgs">${TOGGLES.map(t=>`<label class="fchip tg"><input type="checkbox" data-i="ftog" data-k="${t[0]}" ${F.tog[t[0]]?'checked':''}><span>${t[1]}</span></label>`).join('')}</div></div>`;
+ const price=`<div class="fb"><h3>Precio</h3><div class="row nw"><div style="flex:1"><label for="pmin" class="sr">Precio mínimo</label><input id="pmin" type="number" inputmode="numeric" min="0" max="200" placeholder="Desde" data-i="pmin" value="${F.min||''}"></div><span>a</span><div style="flex:1"><label for="pmax" class="sr">Precio máximo</label><input id="pmax" type="number" inputmode="numeric" min="0" max="200" placeholder="Hasta" data-i="pmax" value="${F.max<200?F.max:''}"></div><span>€</span></div></div>`;
+ return`<div class="lst" id="lstw"><div class="row" style="grid-column:1/-1">${wide()?'':`<button class="btn" data-a="fpanel">${ic('menu',18)}Filtros${nsel?' ('+nsel+')':''}</button>`}${gs}<span class="mut" style="margin-left:auto">${res.length} ${res.length===1?'producto':'productos'}</span><label class="sr" for="srt">Ordenar</label><select id="srt" data-i="sort" style="width:auto">${[['rel','Relevancia'],['best','Más vendidos'],['nov','Fecha: nuevos primero'],['old','Fecha: antiguos primero'],['az','Nombre A-Z'],['za','Nombre Z-A'],['pa','Precio: de menos a más'],['pd','Precio: de más a menos']].map(o=>`<option value="${o[0]}" ${F.sort===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+ ${nsel?`<div class="row chips" style="grid-column:1/-1" aria-label="Filtros activos">${chips.map(c=>`<button class="chip" data-a="${c[1]}" data-k="${c[2]}" data-v="${esc(c[3])}" aria-label="Quitar filtro ${esc(c[0])}">${esc(c[0])} ${ic('x',14)}</button>`).join('')}<button class="btn sm" data-a="fclear">Quitar todos</button></div>`:''}
+ <aside class="fbox" ${wide()||F.panel?'':'hidden'} aria-label="Filtros"><div class="fhead"><b>Filtros</b>${wide()?'':`<button class="ib" data-a="fpanel" aria-label="Cerrar filtros">${ic('x')}</button>`}</div>${catsRes}${pinned?`<div class="fgrp"><h3 class="fh">${ic('pin',14)} Fijados</h3>${pinned}</div>`:''}${tg}${price}${rest}${wide()?'':`<div class="fapply"><button class="btn wine full" data-a="fpanel">Ver ${res.length} ${res.length===1?'resultado':'resultados'}</button></div>`}</aside>
  <section id="plist" aria-live="polite">${pg.length?`<div class="grid">${pg.map(p=>card(p)).join('')}</div>`:`<div class="card stack"><p>No hay productos con estos filtros.</p><button class="btn" data-a="fclear">Quitar filtros</button></div>`}${pages>1?`<div class="pag" style="margin-top:20px">${Array.from({length:pages},(_,i)=>`<button class="chip" data-a="page" data-id="${i+1}" aria-pressed="${F.page===i+1}" aria-label="Página ${i+1}">${i+1}</button>`).join('')}</div>`:''}</section></div>`}
 function refreshList(scroll){const w=$('#lstw');if(!w)return render(1);const ctx=LCTX;w.outerHTML=listing(ctx);if(scroll){const t=$('#plist');if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-(wide()?140:70),behavior:'smooth'})}afterRender()}
 let LCTX={};
@@ -123,7 +138,7 @@ VIEWS.esp=a=>{const [k,...r]=a.split('-');const g=['mujer','hombre'].includes(r[
  const f={novedades:p=>p.new,rebajas:sale,responsable:p=>p.s,frio:p=>p.te==='invierno'||p.oc.includes('frío'),ocasion:p=>p.oc.includes(rest)}[k];if(!f)return VIEWS[404]();
  const t={novedades:'Novedades',rebajas:'Rebajas',responsable:'Prendas responsables',frio:'Para el frío',ocasion:'Para '+rest}[k];LCTX={key:'esp',base:P.filter(p=>f(p)&&inStock(p))};return`<div class="stack">${listHead(t+(g?' · '+GENS[g]:''),'')}${listing(LCTX)}</div>`};
 VIEWS.buscar=()=>{if(F.key!=='buscar')resetF('buscar');LCTX={key:'buscar',base:searchProds(F.q)};return`<div class="stack">${listHead('Resultados para «'+F.q+'»','',F.q?'':'<p class="mut">Escribe algo en el buscador.</p>')}${listing(LCTX)}</div>`};
-VIEWS.tienda=()=>{if(F.key!=='tienda')resetF('tienda');LCTX={key:'tienda',base:P};const t=S.cfg.tienda,clean=!Object.values(F.sel).some(s=>s.length)&&F.page===1&&!F.g&&F.max===200;
+VIEWS.tienda=()=>{if(F.key!=='tienda')resetF('tienda');LCTX={key:'tienda',base:P};const t=S.cfg.tienda,clean=!Object.values(F.sel).some(s=>s.length)&&F.page===1&&!F.g&&F.max===200&&F.min===0&&!Object.values(F.tog).some(Boolean);
  const car=clean?`${hero(t.slider)}<div class="stack">${t.carriles.map(c=>`<section class="sec" style="margin-top:12px"><div class="row sb"><h2>${esc(c.t)}</h2><a href="#cat-${c.c==='accesorios'?'accesorios':'mujer-'+c.c}">Ver todo</a></div>${rail(P.filter(p=>p.c===c.c&&inStock(p)).slice(0,4))}</section>`).join('')}</div>`:'';
  return`<div class="stack">${listHead(t.titulo,vars(t.texto))}${car}<h2 style="margin-top:12px">Todos los productos</h2>${listing(LCTX)}${clean?`<section class="sec"><h2>Preguntas frecuentes</h2>${t.faq.map(q=>`<details><summary>${esc(q.q)}</summary><p style="padding-bottom:12px">${esc(vars(q.a))}</p></details>`).join('')}</section>`:''}</div>`};
 AFTER.tienda=bindHero;
@@ -157,7 +172,7 @@ VIEWS.producto=id=>{const p=PM[id];if(!p)return VIEWS[404]();if(PS.pid!==id){PS.
  const views=[art(p,hexes[0]),`<svg viewBox="28 18 44 44" role="img" aria-label="Detalle del tejido"><path d="${SHAPE[p.c]||SHAPE.camisetas}" fill="${hexes[0]}" stroke="rgba(0,0,0,.35)" stroke-width="1"/></svg>`,art(p,hexes[1])];
  let buy;
  if(p.clients&&!loggedIn())buy=`<div class="msg am">${ic('lock')}<span>${esc(S.cfg.clientes.aviso)}</span></div><a class="btn wine full" href="#acceso">Iniciar sesión para comprar</a>`;
- else if(out||sOut)buy=`<div class="card stack"><b>${out?'Pronto disponible':'Talla '+sz+' agotada'}</b>${hasAlert(p.id,sz||'*')||D().alert.some(k=>k.startsWith(p.id+'|'))&&out?`<div class="msg ok">${ic('check')}<span>Te avisaremos cuando haya stock.</span></div>`:`${mail}<button class="btn pri full" data-a="alertp" data-id="${p.id}">${ic('bell',18)}Avísame cuando haya stock</button>`}</div>`;
+ else if(out||sOut)buy=`<div class="soldout stack"><div class="row nw">${ic('info',22)}<div><b>${out?'Sin stock ahora mismo':'Talla '+sz+' agotada'}</b><p class="mut" style="margin:2px 0 0">No se puede comprar todavía. Esto no añade nada a la cesta.</p></div></div>${hasAlert(p.id,sz||'*')||D().alert.some(k=>k.startsWith(p.id+'|'))&&out?`<div class="msg ok">${ic('check')}<span>Te avisaremos por correo cuando haya stock.</span></div>`:`${mail}<button class="btn full" data-a="alertp" data-id="${p.id}">${ic('bell',18)}Avisarme por correo cuando vuelva</button>`}</div>`;
  else buy=`<div class="row nw"><span class="qty"><button data-a="pqm" aria-label="Menos">–</button><input id="pq" value="${PS.qty}" inputmode="numeric" aria-label="Unidades" data-i="pq"><button data-a="pqp" aria-label="Más">+</button></span><button class="btn wine full ${sz?'':'off'}" id="buybtn" data-a="padd" data-id="${p.id}">${ic('bag',18)}${sz?'Añadir a la cesta':'Elige una talla'}</button></div>`;
  const others=(p.otros.length?p.otros.map(i=>PM[i]):P.filter(x=>x.b===p.b&&x.c===p.c&&x.id!==p.id)).filter(Boolean);
  const rel=P.filter(x=>x.c===p.c&&x.id!==p.id&&inStock(x));

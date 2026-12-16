@@ -65,7 +65,11 @@ function act(a,id,el,e){
  case'hsg':HS.g=id;render(1);break;
  case'gen':{F.g=id;F.page=1;refreshList();break}
  case'fpanel':F.panel=!F.panel;refreshList();break;
- case'fclear':F.sel={};F.max=200;F.page=1;refreshList();break;
+ case'fclear':F.sel={};F.tog={};F.min=0;F.max=200;F.page=1;refreshList();break;
+ case'fx':{const s=F.sel[el.dataset.k]||[];const i=s.indexOf(el.dataset.v);if(i>=0)s.splice(i,1);F.page=1;refreshList();break}
+ case'ft':F.tog[el.dataset.k]=false;F.page=1;refreshList();break;
+ case'fp':F.min=0;F.max=200;F.page=1;refreshList();break;
+ case'fpin':{e.preventDefault();const d=D();d.pins=d.pins||[];const i=d.pins.indexOf(id);if(i>=0){d.pins.splice(i,1);toast('Filtro desfijado')}else{d.pins.push(id);toast('Filtro fijado arriba')}save();refreshList();break}
  case'page':F.page=+id;refreshList(true);break;
  /* ficha */
  case'psz':PS.sz=id;render(1);break;
@@ -125,7 +129,9 @@ document.addEventListener('change',e=>{const el=e.target,i=el.dataset.i;
  switch(i){
  case'fc':{const k=el.dataset.k,v=el.dataset.v,s=F.sel[k]||(F.sel[k]=[]);const x=s.indexOf(v);if(el.checked&&x<0)s.push(v);if(!el.checked&&x>=0)s.splice(x,1);F.page=1;refreshList();break}
  case'sort':F.sort=el.value;F.page=1;refreshList();break;
- case'max':F.max=+el.value;F.page=1;refreshList();break;
+ case'pmin':F.min=Math.max(0,parseInt(el.value,10)||0);if(F.min>F.max)F.max=200;F.page=1;refreshList();break;
+ case'pmax':F.max=el.value===''?200:Math.max(0,parseInt(el.value,10)||0);F.page=1;refreshList();break;
+ case'ftog':F.tog[el.dataset.k]=el.checked;F.page=1;refreshList();break;
  case'cf':PS.calc.fit=el.value;$('#calcout').innerHTML=calcOut(PM[route().a]);break;
  case'cmo':PS.calc.mo=+el.value;$('#calcout').innerHTML=calcOut(PM[route().a]);break;
  case'csz':PS.calc.sz=el.value;$('#calcout').innerHTML=calcOut(PM[route().a]);break;
@@ -140,6 +146,7 @@ document.addEventListener('change',e=>{const el=e.target,i=el.dataset.i;
  case'hdesc':{const f=S.fichas[el.dataset.id]||(S.fichas[el.dataset.id]={});f.hideDesc=el.checked;PM[el.dataset.id].hideDesc=el.checked;save();toast('Guardado');render(1);break}
  case'gotro':{S.cfg.otros[+el.dataset.id][2]=el.checked?1:0;save();break}
  }});
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.fk)return;const k=d.dataset.fk,a=(x,v)=>{const i=x.indexOf(v);if(i<0)x.push(v)},r=(x,v)=>{const i=x.indexOf(v);if(i>=0)x.splice(i,1)};if(d.open){a(F.open,k);r(F.shut,k)}else{r(F.open,k);a(F.shut,k)}},true);
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&(e.target.id==='q'||e.target.id==='mq')){e.preventDefault();F.q=e.target.value;F.key='';closeAll();const s=$('#sug');if(s)s.innerHTML='';nav('buscar')}
  if(e.key==='Escape'){if($('#modal').classList.contains('on'))closeModal();else if($('#drw').classList.contains('on'))drawer(false);else if($('#mob').classList.contains('on'))mobMenu(false);const s=$('#sug');if(s)s.innerHTML=''}});

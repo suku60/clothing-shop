@@ -71,8 +71,8 @@ function guideStatus(p){const g=guideOf(p);if(g.none)return'sin';if(!g.raw)retur
 function guideFix(p){const g=GUIDE[p.t==='b'?'b':'t'];S.fichas[p.id]=Object.assign(S.fichas[p.id]||{},{guiaFix:1});return g.rows}
 
 /* ---------- ilustración ---------- */
-const art=(p,hex,c)=>`<svg viewBox="0 0 100 120" role="img" aria-label="${esc(p.n)}"><path d="${SHAPE[c||p.c]||SHAPE.camisetas}" fill="${hex}" stroke="rgba(0,0,0,.35)" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
-const tint=hex=>`color-mix(in srgb,${hex} 24%,#ffffff)`;
+const art=(p,hex,c)=>`<svg viewBox="0 0 100 120" role="img" aria-label="${esc(p.n)}"><path d="${SHAPE[c||p.c]||SHAPE.camisetas}" fill="${hex}" stroke="#FF3B30" stroke-opacity=".6" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+const tint=hex=>`color-mix(in srgb,${hex} 22%,#211D1C)`;
 const colHex=n=>COL[n]||'#999';
 
 /* ---------- categorías ---------- */

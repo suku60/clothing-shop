@@ -1,0 +1,44 @@
+"use strict";
+/* Páginas de contenido, tiendas, legales, formularios y 404. Los textos y fotos salen de S.cfg (panel Gestión). */
+const imgOrPh=(src,label)=>src?`<div class="ph"><img src="${src}" alt="${esc(label||'')}"></div>`:`<div class="ph">&lt;imagen aquí&gt;</div>`;
+function secHTML(s,i){
+ if(s.k==='text')return`<section class="prose sec" data-key="${s.key||''}"><h2>${esc(s.t)}</h2><div>${rich(s.x)}</div></section>`;
+ if(s.k==='alt')return`<section class="alt ${i%2?'rv':''} sec" data-key="${s.key||''}">${imgOrPh(s.img,s.t)}<div class="stack"><h2>${esc(s.t)}</h2><p>${esc(vars(s.x))}</p></div></section>`;
+ if(s.k==='cards')return`<section class="sec"><h2>${esc(s.t)}</h2><div class="cards ctr">${(s.cards||[]).map(c=>`<div class="card stack">${c.img!==undefined?imgOrPh(c.img,c.t):''}<h3>${esc(c.t)}</h3><p class="mut">${esc(vars(c.x))}</p></div>`).join('')}</div></section>`;
+ if(s.k==='tl')return`<section class="sec"><h2>${esc(s.t)}</h2><div class="tl">${(s.items||[]).map(it=>`<div class="stack" style="gap:6px"><h3>${esc(it.t)}</h3><p>${esc(vars(it.x))}</p>${imgOrPh(it.img,it.t)}</div>`).join('')}</div></section>`;
+ return''}
+function page(key){const p=S.cfg.pagina[key];if(!p)return VIEWS[404]();
+ const cta=p.cta?`<section class="story sec"><h2>¿Quieres saber más?</h2><div class="row"><a class="btn pri" href="#compromiso">Nuestro compromiso</a><a class="btn" href="#personas">Personas</a><a class="btn" href="#medio-ambiente">Medio ambiente</a></div></section>`:'';
+ let extra='';
+ if(key==='contacto')extra=`<section class="sec"><h2>Escríbenos</h2><div class="formbox">${formHTML('contacto')}</div></section><section class="sec"><h2>Redes sociales</h2><div class="row">${S.cfg.contacto.redes.map(r=>`<a class="btn" href="${esc(r.u)}">${esc(r.n)}</a>`).join('')}</div></section><section class="sec"><h2>Proveedores y B2B</h2><div class="card stack"><p>Si quieres venderte con nosotros o trabajar con la tienda, escríbenos.</p><div class="row"><a class="btn" href="${waUrl(S.cfg.contacto.proveedoresWa)}">${ic('wa',18)}WhatsApp del almacén</a><a class="btn" href="mailto:${esc(S.cfg.contacto.proveedoresMail)}">${esc(S.cfg.contacto.proveedoresMail)}</a></div></div></section>`;
+ if(key==='empleo')extra=`<section class="sec">${S.cfg.empleo.length?S.cfg.empleo.map(o=>`<div class="card stack" style="margin-bottom:12px"><h2>${esc(o.t)}</h2><p>${esc(o.x)}</p><details><summary>Enviar candidatura</summary><div style="padding:8px 0 14px">${formHTML('empleo-'+o.id)}</div></details></div>`).join(''):'<p>Ahora mismo no hay ofertas abiertas.</p>'}</section>`;
+ return`<div class="stack"><h1>${esc(p.t)}</h1>${(p.sec||[]).map(secHTML).join('')}${extra}${cta}</div>`}
+['nosotros','nuestra-historia','compromiso','personas','medio-ambiente','estilistas','empleo','contacto'].forEach(k=>VIEWS[k]=()=>page(k));
+VIEWS[404]=()=>{const p=S.cfg.pagina[404];return`<div class="stack"><h1>${esc(p.t)}</h1>${p.sec.map(secHTML).join('')}<div class="row"><a class="btn pri" href="#tienda">Ir a la tienda</a><a class="btn" href="#inicio">Inicio</a></div></div>`};
+AFTER.nosotros=()=>{const a=route().a;if(!a)return;const e=$(`[data-key="${a}"]`);if(e)setTimeout(()=>e.scrollIntoView({behavior:'smooth',block:'start'}),60)};
+/* ---------- tiendas ---------- */
+function storePage(id){const s=S.cfg.tiendas.find(x=>x.id===id);if(!s)return VIEWS[404]();const tl=tel(s.tel);const f=Object.entries(s.fest||{}).sort();
+ return`<div class="stack"><h1>${esc(s.n)}</h1><div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="card stack"><h3>Horario</h3><p>${esc(s.horario)}</p><h3>Festivos del año</h3>${f.length?`<ul style="margin:0;padding-left:20px">${f.map(([d,v])=>`<li>${d}: ${v===2?'cerrado por la tarde':'cerrado'}</li>`).join('')}</ul>`:'<p class="mut">Sin festivos cargados.</p>'}</div><div class="card stack"><h3>Contacto</h3><p>${esc(s.dir)}</p><div class="row"><a class="btn" href="tel:${tl.tel.replace(/\s/g,'')}">${ic('phone',18)}${tl.tel}</a><a class="btn" href="${waUrl(s.tel)}">${ic('wa',18)}WhatsApp</a></div></div></div><div class="cards"><div>${imgOrPh('', 'Foto de la tienda')}</div><div>${imgOrPh('', 'Foto del escaparate')}</div></div>
+ <section class="sec"><h2>Cómo llegar</h2><div class="ph" id="mapbox" style="min-height:240px"><div class="stack" style="align-items:center"><span>Captura del mapa (ficticia)</span><div class="row"><button class="btn" data-a="loadmap" data-id="${esc(s.mapa)}">Cargar mapa de Google</button><a class="btn" href="${mapsUrl(s.mapa)}">Abrir en Google Maps</a></div></div></div></section></div>`}
+const _tienda=VIEWS.tienda;VIEWS.tienda=a=>a?storePage(a):_tienda();
+VIEWS.tiendas=()=>`<div class="stack"><h1>Nuestras tiendas</h1><div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">${S.cfg.tiendas.map(s=>{const tl=tel(s.tel);return`<a class="card stack" href="#tienda-${s.id}" style="text-decoration:none"><h2>${esc(s.n)}</h2><p>${esc(s.dir)}</p><p class="mut">${esc(s.horario)}</p><p><b>${tl.tel}</b></p></a>`}).join('')}</div></div>`;
+/* ---------- legales ---------- */
+function legalHTML(k){const l=S.cfg.legal[k];if(!l)return VIEWS[404]();const heads=[];const blocks=vars(l.x).split(/\n\n+/).map(b=>{let m=b.match(/^@([\w-]+)\|([^\n]+)\n?([\s\S]*)$/);if(m){heads.push([m[1],m[2]]);return`<h2 id="${m[1]}">${esc(m[2])}</h2><p>${esc(m[3]).replace(/\n/g,'<br>')}</p>`}
+ m=b.match(/^((?:I{1,3}|IV|V)\.)\s+([^.]+)\.\s*([\s\S]*)$/);if(m){const id=/cookies/i.test(m[2])?'cookies':'s-'+m[1].replace('.','').toLowerCase();heads.push([id,m[1]+' '+m[2]]);return`<h2 id="${id}">${esc(m[1]+' '+m[2])}</h2><p>${esc(m[3])}</p>`}
+ return`<p>${esc(b).replace(/\n/g,'<br>')}</p>`}).join('');
+ return`<div class="stack"><h1>${esc(l.t)}</h1>${heads.length?`<nav class="toc" aria-label="Índice">${heads.map(h=>`<a class="btn sm" href="#${h[0]==='cookies'?'cookies':h[0]==='plazos-de-entrega'||h[0]==='metodos-de-pago'?h[0]:'legal-'+k}" data-a="anchor" data-id="${h[0]}">${esc(h[1])}</a>`).join('')}</nav>`:''}<div class="prose">${blocks}</div></div>`}
+VIEWS.legal=a=>legalHTML(a);
+VIEWS.cookies=()=>legalHTML('privacidad');VIEWS['plazos-de-entrega']=()=>legalHTML('condiciones');VIEWS['metodos-de-pago']=()=>legalHTML('condiciones');
+const anchorAfter=()=>{const r=route();const id={cookies:'cookies','plazos-de-entrega':'plazos-de-entrega','metodos-de-pago':'metodos-de-pago'}[r.n];if(id){const e=document.getElementById(id);if(e)setTimeout(()=>e.scrollIntoView({behavior:'smooth',block:'start'}),60)}};
+AFTER.cookies=AFTER['plazos-de-entrega']=AFTER['metodos-de-pago']=anchorAfter;
+/* ---------- formularios (estilo Contact Form 7) ---------- */
+const FORMS={contacto:{t:'Contacto',f:[['nombre','Nombre','text',1],['email','Correo','email',1],['mensaje','Mensaje','area',1]]},asesoria:{t:'Asesoría',f:[['nombre','Nombre','text',1],['email','Correo','email',1],['tel','Teléfono','tel',0],['mensaje','Cuéntanos qué necesitas','area',1]]}};
+function formHTML(id){const base=id.startsWith('empleo-')?{t:'Empleo',f:[['nombre','Nombre','text',1],['email','Correo','email',1],['mensaje','Cuéntanos por qué quieres trabajar con nosotros','area',1]]}:FORMS[id];if(!base)return'';
+ return`<form class="form" data-f="cform" data-fid="${esc(id)}" novalidate>${base.f.map(([k,l,t,r])=>`<div><label for="f-${id}-${k}">${l}${r?' *':''}</label>${t==='area'?`<textarea id="f-${id}-${k}" name="${k}"></textarea>`:`<input id="f-${id}-${k}" name="${k}" type="${t}" ${t==='tel'?'inputmode="tel"':''}>`}</div>`).join('')}<div class="hp" aria-hidden="true"><label>No rellenar<input name="web" tabindex="-1" autocomplete="off"></label></div><label class="chk"><input type="checkbox" name="ok"> Acepto la <a href="#legal-privacidad">política de privacidad</a></label><button class="btn pri" type="submit">Enviar</button><div data-res role="status"></div></form>`}
+function submitForm(f){const id=f.dataset.fid,res=f.querySelector('[data-res]'),fd=Object.fromEntries(new FormData(f).entries());const out=(c,i,t)=>res.innerHTML=`<div class="msg ${c}">${ic(i)}<span>${t}</span></div>`;
+ try{if(fd.web){out('ok','check','Mensaje enviado.');return}
+ const base=id.startsWith('empleo-')?{f:[['nombre',0,0,1],['email',0,0,1],['mensaje',0,0,1]]}:FORMS[id];const miss=base.f.filter(x=>x[3]&&!String(fd[x[0]]||'').trim());
+ if(miss.length||!fd.ok){out('am','info','Faltan campos obligatorios o aceptar la política de privacidad.');return}
+ if(!/^\S+@\S+\.\S+$/.test(fd.email)){out('am','info','Escribe un correo válido.');return}
+ S.mensajes.unshift({id:'f'+Date.now(),form:id,fecha:new Date().toISOString(),datos:fd,uid:S.me});save();
+ out('ok','check',S.cfg.entorno==='pruebas'?'Mensaje guardado en Flamingo (simulado). En pruebas no se envía el correo.':'Mensaje enviado. Te responderemos pronto.');f.reset()}catch(e){out('er','x','No se pudo enviar. Inténtalo de nuevo o escríbenos por WhatsApp.')}}

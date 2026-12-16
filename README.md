@@ -1,9 +1,5 @@
-# Clothing shop (Tramas)
+# Tramas · Clothing shop (demo)
 
-Tienda de ropa ficticia de demostración, con catálogo de 16 prendas inventadas, filtro de talla, favoritos, bolsa y herramientas de desarrollador (notas que se convierten en prompts, revisión, historial y versiones).
-
-Es una sola página estática (`index.html`), responsive para móvil y escritorio. Los datos se guardan en el navegador de cada persona.
-
-## Publicación
-
-GitHub Pages desde la rama `main`, carpeta raíz.
+Tienda de ropa ficticia. Sitio estático (sin build): `index.html` + `css/` + `js/`.
+v0.2: tema y panel Gestión inspirados en el documento de La Despensa Canina, más las herramientas de desarrollador de la app de gimnasio.
+Los datos se guardan en `localStorage` del navegador. Estilos en variables CSS para cambiar tipografías y estilo más adelante.

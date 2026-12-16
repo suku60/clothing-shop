@@ -32,7 +32,8 @@ const isGestor=()=>me().role==='admin'||me().role==='gestor';
 const loggedIn=()=>S.me!=='guest';
 const owner=()=>S.users.find(u=>u.owner);
 const uname=id=>(S.users.find(u=>u.id===id)||{name:id}).name;
-const D=()=>S.data[S.me]||(S.data[S.me]={fav:[],cart:[],alert:[],sizes:{t:'M',b:'40'},recent:[],addr:[],coupon:'',datos:{}});
+const DEFD=()=>({fav:[],cart:[],alert:[],sizes:{t:'M',b:'40'},recent:[],addr:[],coupon:'',datos:{},pins:[]});
+const D=()=>{const d=S.data[S.me]||(S.data[S.me]={});const b=DEFD();for(const k in b){if(d[k]===undefined||(Array.isArray(b[k])&&!Array.isArray(d[k])))d[k]=b[k]}return d};
 const hash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)};
 const bump=v=>{const a=v.split('.');return a[0]+'.'+(+a[1]+1)};
 const wide=()=>window.matchMedia('(min-width:900px)').matches;
@@ -55,13 +56,15 @@ const isNew=p=>!!p.new&&inStock(p);
 function matsOf(p){const f=S.fichas[p.id];return f&&f.mat?f.mat:p.mat}
 function hasFicha(p){return !p.noficha||!!S.fichas[p.id]}
 function parseDesc(p){const m=(p.lg||'').match(/Composición:\s*([^.]*)\./i);const mat=[];if(m)m[1].split(/,| y /).forEach(x=>{const r=x.match(/(\d+)\s*%\s*([\wáéíóúñ ]+)/i);if(r)mat.push([r[2].trim().replace(/^./,c=>c.toUpperCase()),+r[1]])});return mat}
-function fichaOf(p){const f=S.fichas[p.id]||{};const mat=f.mat||(p.noficha?parseDesc(p):p.mat);const seed=parseInt(hash(p.id).slice(0,3),36);
+const hd=p=>!!p.hideDesc&&!S.cfg.ficha.generica;
+const GEN_MAT=[['Algodón orgánico',60],['Lino',40]];
+function fichaOf(p){const f=S.fichas[p.id]||{};let mat=f.mat||(p.noficha?parseDesc(p):p.mat);if(!mat.length&&S.cfg.ficha.generica&&p.t!=='s')mat=GEN_MAT;const seed=parseInt(hash(p.id).slice(0,3),36);
  const base={camisetas:[60,80,20,40,60],camisas:[55,75,25,30,65],jerseis:[70,55,80,40,60],sudaderas:[65,50,65,30,70],pantalones:[40,60,40,35,80],vestidos:[70,75,25,45,55],faldas:[55,65,25,35,60],abrigos:[45,40,90,25,85],accesorios:[60,50,70,20,60]}[p.c]||[50,50,50,50,50];
  const tecn=f.tecn||TECN.map((n,i)=>[n,Math.max(5,Math.min(98,base[i]+((seed>>i)%11)-5))]);
  return{mat,tecn,abr:p.abr,care:p.care,uso:f.uso||S.cfg.ficha.uso,alerg:f.alerg||alergenos(mat),adv:f.adv||S.cfg.ficha.adv,cons:f.cons||S.cfg.ficha.cons,acab:f.acab||[['Tinte reactivo sin azo','OEKO-TEX Standard 100'],['Acabado suave','sin siliconas']]}}
 function alergenos(mat){const t=mat.map(m=>norm(m[0])).join(' ');const a=[];if(t.includes('lana')||t.includes('merino'))a.push('Contiene fibras de lana, que pueden irritar la piel sensible.');if(t.includes('elast'))a.push('Contiene elastano.');if(t.includes('piel'))a.push('Piel de origen animal.');return a.length?a.join(' '):'No contiene alérgenos conocidos.'}
 function parseNum(r){const n=String(r).match(/\d+/g)||[];return n.map(Number)}
-function guideOf(p){if(p.noguia||p.t==='s'||p.t==='u')return{none:p.noguia||'Sin guía.'};
+function guideOf(p){if(p.t==='s'||p.t==='u'||(p.noguia&&!S.cfg.ficha.generica))return{none:p.noguia||'Sin guía.'};
  const g=GUIDE[p.t==='b'?'b':'t'];const raw=p.guiaRaw&&!(S.fichas[p.id]||{}).guiaFix?p.guiaRaw:g.rows;
  return{c1:g.c1,cols:g.cols,rows:raw,raw:raw!==g.rows}}
 function guideStatus(p){const g=guideOf(p);if(g.none)return'sin';if(!g.raw)return'ok';return'arreglar'}

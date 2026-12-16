@@ -154,7 +154,7 @@ function calcOut(p){const c=PS.calc,g=guideOf(p);if(g.none)return'';const rows=G
  <div class="row sb"><span>Coste por puesta</span><b class="price">${eur(pr/puestas)}</b></div><div class="row sb"><span>Coste por mes de uso</span><b class="price">${eur(pr/c.mo)}</b></div><p class="mut">Con ${c.u} puestas al mes durante ${c.mo} meses (${puestas} puestas).</p><button class="btn wine full" data-a="cadd2" data-id="${p.id}" data-sz="${sz}">${ic('bag',18)}Añadir la ${sz} a la cesta</button></div>`}
 function accordions(p){const F2=S.cfg.ficha,pe=F2.pest,f=fichaOf(p),out=[];const sel=PS.sz||p.sizes[Math.floor(p.sizes.length/2)];
  const mk=(k,body,extra)=>{if(pe[k]&&pe[k].m&&body)out.push(`<details ${extra||''}><summary>${esc(pe[k].t)}</summary><div style="padding-bottom:14px">${body}</div></details>`)};
- if(!p.hideDesc&&p.lg)out.push(`<details open><summary>Por qué elegirla</summary><div style="padding-bottom:14px">${rich(p.lg)}</div></details>`);
+ if(!hd(p)&&(p.lg||p.d))out.push(`<details open><summary>Por qué elegirla</summary><div style="padding-bottom:14px">${rich(p.lg||p.d)}</div></details>`);
  if(f.mat.length)mk('ing',`<div class="stack" style="gap:6px">${f.mat.map(m=>{const ic_=(ICONMAT.find(x=>norm(m[0]).includes(x[0]))||[0,'🧵'])[1];return`<div class="row nw"><span class="icn">${ic_}</span><span style="flex:1">${esc(m[0])}</span><b>${m[1]} %</b></div>`}).join('')}</div><p class="mut" style="margin-top:8px">Etiqueta: ${esc(f.mat.map(m=>m[1]+'% '+m[0].toLowerCase()).join(', '))}</p>`);
  if(f.mat.length)mk('ana',`<div class="stack" style="gap:8px">${f.tecn.map(t=>`<div class="mrow"><span>${t[0]}</span><div class="bar"><i data-w="${t[1]}"></i></div><b>${t[1]} %</b></div>`).join('')}</div>`);
  if(f.mat.length)mk('adi',`<ul style="margin:0;padding-left:20px">${f.acab.map(a=>`<li>${esc(a[0])} (${esc(a[1])})</li>`).join('')}</ul>`);
@@ -178,7 +178,7 @@ VIEWS.producto=id=>{const p=PM[id];if(!p)return VIEWS[404]();if(PS.pid!==id){PS.
  const rel=P.filter(x=>x.c===p.c&&x.id!==p.id&&inStock(x));
  const rec=D().recent.filter(i=>i!==p.id).map(i=>PM[i]).filter(Boolean);
  const cmp=p.cmp.map(i=>PM[i]).filter(p2=>p2&&inStock(p2));
- let four='';if(p.hideDesc){const manual=cmp;const sim=P.filter(x=>x.c===p.c&&x.id!==p.id&&inStock(x)&&!manual.includes(x));four=`<section class="sec"><h2>Te recomendamos</h2>${rail([...manual,...sim].slice(0,4))}</section>`}
+ let four='';if(hd(p)){const manual=cmp;const sim=P.filter(x=>x.c===p.c&&x.id!==p.id&&inStock(x)&&!manual.includes(x));four=`<section class="sec"><h2>Te recomendamos</h2>${rail([...manual,...sim].slice(0,4))}</section>`}
  const gn=p.g.length===1?p.g[0]:(p.g[0]);const catId=p.c==='accesorios'||p.c==='servicios'?p.c:gn+'-'+p.c;
  return`<div class="pdp"><div class="pa"><div class="gal"><div class="trk" id="gal">${views.map((v,i)=>`<div data-zoom>${i?'':`<div class="tags">${tagsOf(p)}</div>`}${v}<button class="zm" data-a="zoom" data-id="${i}" aria-label="Ampliar foto">${ic('zoom')}</button></div>`).join('')}</div><div class="th">${views.map((v,i)=>`<button data-a="gth" data-id="${i}" aria-label="Foto ${i+1}" ${i?'':'aria-current="true"'}>${v}</button>`).join('')}</div></div></div>
  <div class="stack"><div><h1>${esc(p.n)}${p.sub?` <small style="font:400 18px var(--fb);color:var(--tx2)">· ${esc(p.sub)}</small>`:''}</h1></div>${S.cfg.ficha.aviso?`<div class="warnbox">${esc(S.cfg.ficha.aviso)}</div>`:''}${p.d?`<p>${esc(p.d)}</p>`:''}
@@ -190,8 +190,8 @@ VIEWS.producto=id=>{const p=PM[id];if(!p)return VIEWS[404]();if(PS.pid!==id){PS.
  <div class="pills"><a href="#cat-${catId}">${GENS[gn]&&p.c!=='accesorios'?GENS[gn]+' · ':''}${catName(p.c)}</a><a href="#marca-${b.id}">${esc(b.n)}</a>${p.s?'<a href="#esp-responsable">Responsable</a>':''}</div>
  <div>${accordions(p)}</div></div></div>
  ${S.cfg.ficha.pest.rec.m&&others.length?`<section class="sec"><h2>Otras prendas de ${esc(b.n)}</h2>${rail(others.filter(inStock).slice(0,8))}</section>`:''}
- ${!p.hideDesc&&cmp.length?`<section class="sec"><h2>El complemento perfecto</h2>${rail(cmp)}</section>`:''}${four}
- ${!p.hideDesc&&rel.length?`<section class="sec"><h2>Productos relacionados</h2>${rail(rel.slice(0,8))}</section>`:''}
+ ${!hd(p)&&cmp.length?`<section class="sec"><h2>El complemento perfecto</h2>${rail(cmp)}</section>`:''}${four}
+ ${!hd(p)&&rel.length?`<section class="sec"><h2>Productos relacionados</h2>${rail(rel.slice(0,8))}</section>`:''}
  ${rec.length?`<section class="sec"><h2>Vistos recientemente</h2>${rail(rec.slice(0,8))}</section>`:''}
  <div id="fbar" aria-hidden="true"><div class="tile">${art(p,hexes[0])}</div><div class="nm">${esc(p.n)}<br><span class="price">${eur(p.p)}</span></div>${p.t==='s'?'':`<div class="fs"><button class="btn sm" data-a="fbsz">${PS.sz||'Talla'} ${ic('up',16)}</button><div class="fl" id="fbl">${p.sizes.map(s=>`<button data-a="fbpick" data-id="${s}" ${stockOf(p,s)<=0?'disabled':''}><span>${s}</span><span>${stockOf(p,s)<=0?'Agotada':''}</span></button>`).join('')}</div></div>`}<button class="btn wine sm" data-a="padd" data-id="${p.id}">${ic('bag',16)}Añadir</button></div>`};
 AFTER.producto=()=>{const p=PM[route().a];if(!p)return;seen(p.id);const bb=$('#buybtn');const fb=$('#fbar');

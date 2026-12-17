@@ -24,8 +24,7 @@ let sAnim=false;
 function setUM(w,o){w.classList.toggle('open',o);const b=w.querySelector('.us');if(b)b.setAttribute('aria-expanded',o)}
 document.addEventListener('click',e=>{if(!e.target.closest('.um')||e.target.closest('.umm a,.umm button[data-a="logout"],.umm button[data-a="tmode"]'))$$('.um.open').forEach(w=>setUM(w,false))});
 function searchToggle(open){const mr=$('#mrow');if(!mr||sAnim||open===SO)return;
- if(open&&mqD.matches){$('#top').classList.remove('col');window.scrollTo({top:0,behavior:'instant'})}
- const logo=mr.querySelector('.logo'),sb=mr.querySelector('.sbox'),btn=mr.querySelector('.sbt');if(!logo||!sb)return;
+  const logo=mr.querySelector('.logo'),sb=mr.querySelector('.sbox'),btn=mr.querySelector('.sbt');if(!logo||!sb)return;
  const btnSet0=()=>{if(!btn)return;btn.dataset.a=SO?'sclose':'expand';btn.setAttribute('aria-label',SO?'Cerrar buscador':'Buscar');btn.setAttribute('aria-expanded',SO);btn.innerHTML=ic(SO?'x':'search')};
  if(!mqD.matches){SO=open;SOF=open?1:0;mr.classList.toggle('ms',open);btnSet0();if(open){const q=$('#q');if(q)q.focus({preventScroll:true})}else{const sg=$('#sug');if(sg)sg.innerHTML=''}return}
  const red=matchMedia('(prefers-reduced-motion:reduce)').matches,E='cubic-bezier(.4,.1,.2,1)',T=380,x0=logo.getBoundingClientRect().left;
@@ -35,7 +34,7 @@ function searchToggle(open){const mr=$('#mrow');if(!mr||sAnim||open===SO)return;
   if(!red)sb.animate([{clipPath:'inset(0 0 0 100%)',opacity:0},{clipPath:'inset(-8px)',opacity:1}],{duration:T,easing:E});
   const q=$('#q');if(q)q.focus({preventScroll:true});return}
  SO=false;SOF=0;sAnim=true;const sg=$('#sug');if(sg)sg.innerHTML='';btnSet();mr.classList.remove('sx');
- const done=()=>{const xb=logo.getBoundingClientRect().left;mr.classList.remove('so');sAnim=false;flip(xb)};
+ const done=()=>{const xb=logo.getBoundingClientRect().left;mr.classList.remove('so');sAnim=false;flip(xb);if(FORCE){FORCE=false;onScroll()}};
  if(red){done();return}
  const a=sb.animate([{clipPath:'inset(-8px)',opacity:1},{clipPath:'inset(0 0 0 100%)',opacity:0}],{duration:T,easing:E,fill:'forwards'});
  a.onfinish=()=>{done();a.cancel()}}
@@ -82,7 +81,7 @@ function act(a,id,el,e){
  case'mobopen':mobMenu(true);break;case'mobclose':mobMenu(false);break;case'mobsearch':mobMenu(true,true);break;
  case'sugclose':{SO=false;SOF=0;const s=$('#sug');if(s)s.innerHTML='';mobMenu(false);break}
  case'sugall':{SO=false;SOF=0;F.q=($('#q')||{}).value||'';F.key='';mobMenu(false);const s=$('#sug');if(s)s.innerHTML='';nav('buscar');break}
- case'expand':searchToggle(true);break;
+ case'expand':if(mqD.matches&&scrollY>COLY){FORCE=true;yF=scrollY;setCol(false)}searchToggle(true);break;
  case'sclose':searchToggle(false);break;
  case'umenu':{const w=el.closest('.um'),o=!w.classList.contains('open');$$('.um.open').forEach(x=>x!==w&&setUM(x,false));setUM(w,o);break}
  case'umlog':AC.tab=id;break;
@@ -188,9 +187,31 @@ document.addEventListener('click',e=>{if(!e.target.closest('.sbox')){const s=$('
 window.addEventListener('hashchange',()=>withLoader(()=>{closeAll();render();const r=route();if(!['cookies','plazos-de-entrega','metodos-de-pago'].includes(r.n))window.scrollTo({top:0,behavior:'instant'})}));
 /* Cabecera fija con plegado. #topsp reserva siempre la altura completa, así que cambiar la clase «col»
    nunca modifica la altura de la página (antes provocaba un bucle: plegar → el scroll se reajustaba → desplegar). */
-let COLY=1e9,lastY=0;
-function onScroll(){const y=scrollY,t=$('#top'),want=y>COLY;if(t.classList.contains('col')!==want){t.classList.toggle('col',want);$$('.um.open').forEach(w=>setUM(w,false))}$('#up').classList.toggle('on',y>600);lastY=y}
-function measureTop(){const t=$('#top');if(!t||t.classList.contains('col'))return;$('#topsp').style.height=t.offsetHeight+'px';COLY=mqD.matches?$('#claims').offsetHeight+$('#mrow').offsetHeight:1e9;onScroll()}
+let COLY=1e9,lastY=0,FORCE=false,yF=0,CGT=0,CGA=[];
+const EASE='cubic-bezier(.4,.1,.2,1)';
+/* Pliega/despliega la cabecera animando altura, logo y menú. No altera la altura de la página (la reserva #topsp). */
+function setCol(want){const t=$('#top');if(t.classList.contains('col')===want)return;
+ const red=matchMedia('(prefers-reduced-motion:reduce)').matches,anim=!red&&mqD.matches,els=[$('#claims'),$('#mrow')],T=360;
+ const lgM=t.querySelector('.mainrow .lg'),lgB=t.querySelector('.band .bl .lg'),rb=lgB?lgB.getBoundingClientRect():null,rm=lgM?lgM.getBoundingClientRect():null;
+ const snap=els.map(e=>{const s=getComputedStyle(e);return{h:e.offsetHeight,pt:s.paddingTop,pb:s.paddingBottom}});
+ CGA.forEach(a=>a.cancel());CGA=[];t.classList.add('cg');clearTimeout(CGT);
+ t.classList.toggle('col',want);
+ if(anim){
+  const kf=(s,full)=>full?{maxHeight:s.h+'px',opacity:1,paddingTop:s.pt,paddingBottom:s.pb,visibility:'visible'}:{maxHeight:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px',visibility:'visible'};
+  els.forEach((e,i)=>{const s=want?snap[i]:{h:e.offsetHeight,pt:getComputedStyle(e).paddingTop,pb:getComputedStyle(e).paddingBottom};
+   CGA.push(e.animate(want?[kf(s,1),kf(s,0)]:[kf(s,0),kf(s,1)],{duration:T,easing:EASE}))});
+  const fly=(el,from)=>{if(!el||!from)return;const r=el.getBoundingClientRect();if(!r.width)return;
+   CGA.push(el.animate([{transformOrigin:'0 0',transform:`translate(${from.left-r.left}px,${from.top-r.top}px) scale(${from.width/r.width})`},{transformOrigin:'0 0',transform:'none'}],{duration:T,easing:EASE}))};
+  if(want)fly(lgB,rm);else fly(lgM,rb)}
+ $$('.um.open').forEach(w=>setUM(w,false));
+ if(want&&SO){SO=false;SOF=0;sAnim=false;const mr=$('#mrow');mr.classList.remove('so','sx','ms');const b=mr.querySelector('.sbt');if(b){b.dataset.a='expand';b.setAttribute('aria-label','Buscar');b.setAttribute('aria-expanded','false');b.innerHTML=ic('search')}const sg=$('#sug');if(sg)sg.innerHTML=''}
+ CGT=setTimeout(()=>{t.classList.remove('cg');CGA=[];measureTop()},T+60)}
+function onScroll(){const y=scrollY;
+ if(FORCE){if(y>yF+8||y<=COLY)FORCE=false;else if(y<yF)yF=y}
+ setCol(mqD.matches&&y>COLY&&!FORCE);
+ $('#up').classList.toggle('on',y>600);lastY=y}
+function measureTop(){const t=$('#top');if(!t||t.classList.contains('col')||t.classList.contains('cg'))return;
+ $('#topsp').style.height=t.offsetHeight+'px';COLY=mqD.matches?$('#claims').offsetHeight+$('#mrow').offsetHeight:1e9;onScroll()}
 window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',measureTop);
 if(window.ResizeObserver)new ResizeObserver(measureTop).observe($('#top'));
 

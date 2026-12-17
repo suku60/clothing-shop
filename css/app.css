@@ -784,13 +784,7 @@ td {
     transition: background .25s, color .25s
 }
 
-#mnu>li:hover>a,
-#mnu>li:hover>button,
-#mnu>li:focus-within>a,
-#mnu>li:focus-within>button {
-    background: var(--ac);
-    color: var(--acx)
-}
+
 
 .mega {
     display: none;
@@ -3060,7 +3054,6 @@ h1,h2{color:var(--hd)}
 #envbar{color:var(--neutral-0)}
 .tag.new{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 .tag.ok{background:none}
-#mnu>li:hover>a,#mnu>li:hover>button,#mnu>li:focus-within>a,#mnu>li:focus-within>button{background:var(--ac);color:var(--acx)}
 .btn.pri:hover,.btn.wine:hover{background:var(--ach);color:var(--achx);border-color:var(--ach)}
 .btn.wine{background:var(--wine);color:var(--winex);border-color:var(--wine)}
 .btn.wine:hover{background:var(--ach);color:var(--achx)}
@@ -3109,3 +3102,20 @@ h1,h2{color:var(--hd)}
 .mainrow .sbox #sug{left:12px;right:12px;top:60px}
 }
 @media (prefers-reduced-motion:reduce){.mainrow .sbox{transition:none!important}}
+
+/* menú: el fondo del hover solo rodea las letras */
+#mnu>li>a>span{padding:4px;transition:background .25s,color .25s}
+#mnu>li:hover>a>span,#mnu>li:focus-within>a>span{background:var(--ac);color:var(--acx)}
+#mnu{align-self:stretch}#mnu>li{align-self:stretch}
+/* megamenú: ancho completo, sin radio, se despliega de arriba abajo */
+.mega{display:block;visibility:hidden;left:0;right:0;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:18px var(--gut) 24px;box-shadow:0 18px 30px rgba(0,0,0,.25);clip-path:inset(0 0 100% 0);transition:clip-path .32s cubic-bezier(.4,.1,.2,1),visibility 0s .32s}
+#mnu>li:hover .mega,#mnu>li:focus-within .mega{display:block;visibility:visible;clip-path:inset(0 0 -40px 0);transition:clip-path .32s cubic-bezier(.4,.1,.2,1)}
+@media (prefers-reduced-motion:reduce){.mega{transition:none!important}}
+/* plegado de la cabecera (escritorio): la altura se anima desde JS */
+@media (min-width:900px){
+#top.col #claims{display:block}
+#top.col .mainrow{display:grid}
+#top.col #claims,#top.col .mainrow{max-height:0;opacity:0;visibility:hidden;pointer-events:none;padding-top:0;padding-bottom:0}
+.band .bl,.band .br{opacity:0;transition:opacity .3s,visibility 0s .3s}
+#top.col .band .bl,#top.col .band .br{opacity:1;visibility:visible;transition:opacity .3s .1s}
+}

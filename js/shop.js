@@ -8,7 +8,7 @@ function resetF(key){F={key,sel:{},tog:{},g:'',sort:'rel',page:1,min:0,max:200,q
 
 /* ---------- cabecera ---------- */
 const MENU=()=>{return[{t:'Mujer',u:'cat-mujer',mega:'mujer'},{t:'Hombre',u:'cat-hombre',mega:'hombre'},{t:'Marcas',u:'marcas'}]};
-const ESP=[['novedades','Novedades','plus'],['rebajas','Rebajas','down'],['responsable','Responsable','check'],['frio','Para el frío','sun']];
+const ESP=[['novedades','Novedades','plus'],['rebajas','Rebajas','down'],['frio','Para el frío','sun']];
 function megaHTML(g){const cs=visibleCats().filter(c=>c.p===g);return`<div class="mega"><a class="all" href="#cat-${g}">Ver todo para ${GENS[g].toLowerCase()}</a><div class="cols">${cs.map(c=>`<a href="#cat-${c.id}">${c.n}</a>`).join('')}</div><div class="esp">${ESP.map(e=>`<a href="#esp-${e[0]}-${g}">${ic(e[2],16)}${e[1]}</a>`).join('')}</div></div>`}
 function umenu(){const dk=document.documentElement.dataset.theme!=='light',TH=`<button role="menuitem" data-a="tmode">${ic(dk?'sun':'moon',18)}Tema ${dk?'claro':'oscuro'}</button>`,L=(h,t,i)=>`<a role="menuitem" href="${h}">${ic(i,18)}${t}</a>`;
  if(loggedIn())return`<div class="uh">Hola, <b>${esc(me().name)}</b></div>${L('#cuenta','Mi cuenta','user')}${L('#cuenta-pedidos','Pedidos','bag')}${L('#cuenta-direcciones','Direcciones','pin')}${L('#cuenta-favoritos','Favoritos','heart')}${L('#cuenta-datos','Datos y contraseña','lock')}<div class="sep"></div>${TH}<button role="menuitem" data-a="logout">${ic('back',18)}Cerrar sesión</button>`;
@@ -27,7 +27,7 @@ function chrome(){const u=me(),t=cartTotals(),nf=D().fav.length;
  <div class="sbox" role="search"><span class="si">${ic('search')}</span><input type="search" id="q" data-i="sug" placeholder="Busca camisas, lino, vestidos…" autocomplete="off" aria-label="Buscar" value="${esc(route().n==='buscar'?F.q:'')}"><div id="sug"></div></div>
  <div class="mr">${sbt}${icons}</div>`;
  if(SO&&!SOF){SOF=1;const q=$('#q');if(q)q.focus()}
- $('#band').innerHTML=`<div class="bl"><a class="logo" href="#inicio" aria-label="Disobedient, inicio"><img class="lg" src="img/disobedient.png" alt="Disobedient"></a></div><ul id="mnu">${MENU().map(m=>`<li><a href="#${m.u}">${m.t}</a>${m.mega?megaHTML(m.mega):''}</li>`).join('')}</ul>
+ $('#band').innerHTML=`<div class="bl"><a class="logo" href="#inicio" aria-label="Disobedient, inicio"><img class="lg" src="img/disobedient.png" alt="Disobedient"></a></div><ul id="mnu">${MENU().map(m=>`<li><a href="#${m.u}"><span>${m.t}</span></a>${m.mega?megaHTML(m.mega):''}</li>`).join('')}</ul>
  <div class="br"><button class="ib" data-a="expand" aria-label="Buscar">${ic('search')}</button>${icons}</div>`;
  $('#ft').innerHTML=footer();document.body.classList.toggle('hasbar',route().n==='producto')}
 function footer(){return`<div><a class="logo" href="#inicio" style="color:inherit"><img class="lg" src="img/disobedient.png" alt="Disobedient"></a><p style="margin-top:10px;max-width:320px">Tienda de ropa ficticia de demostración. Ropa básica para mujer y hombre.</p></div>

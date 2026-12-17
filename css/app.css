@@ -1,4 +1,4 @@
-/* Tramas · estilos. Todo el aspecto sale de estos tokens: tipos de letra y estilo definitivos se cambian aquí. */
+/* Disobedient · estilos. Todo el aspecto sale de estos tokens: tipos de letra y estilo definitivos se cambian aquí. */
 :root {
     --bg: #151211;
     --card: #1D1A19;
@@ -2973,3 +2973,9 @@ h1,h2{color:var(--hd)}
 .sbt .ico,.ib.th .ico{transition:transform .35s}
 .ib.th:hover .ico{transform:rotate(30deg)}
 @media (max-width:560px){.mainrow .mr .ib.us{display:none}}
+
+/* logotipo Disobedient (máscara: toma el color del tema) */
+.lg{display:block;height:30px;aspect-ratio:900/176;background:var(--hd);-webkit-mask:url(../img/disobedient.png) center/contain no-repeat;mask:url(../img/disobedient.png) center/contain no-repeat}
+.band .lg,footer .lg{background:var(--bandx)}
+.band .lg{height:22px}
+@media (max-width:899px){.lg{height:24px}.mainrow.so .lg{height:15px}}

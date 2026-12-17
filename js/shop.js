@@ -1,29 +1,31 @@
 "use strict";
 /* Cabecera, menú, buscador, portada, listados, tarjetas y ficha de producto. */
 const VIEWS={},AFTER={};
-let claimTimer=null,brandTimer=null,io=[];
+let SO=false,SOF=0,claimTimer=null,brandTimer=null,io=[];
 const HS={g:'mujer'},PS={sz:'',qty:1,calc:{m:'',fit:'normal',u:8,mo:12,sz:''},pid:''};
 let F={key:'',sel:{},tog:{},g:'',sort:'rel',page:1,min:0,max:200,q:'',panel:false,open:[],shut:[]};
 function resetF(key){F={key,sel:{},tog:{},g:'',sort:'rel',page:1,min:0,max:200,q:key==='buscar'?F.q:'',panel:false,open:[],shut:[]}}
 
 /* ---------- cabecera ---------- */
-const MENU=()=>{return[{t:'Mujer',u:'cat-mujer',mega:'mujer'},{t:'Hombre',u:'cat-hombre',mega:'hombre'},{t:'Marcas',u:'marcas'},{t:'Contacto',u:'contacto',r:1}]};
+const MENU=()=>{return[{t:'Mujer',u:'cat-mujer',mega:'mujer'},{t:'Hombre',u:'cat-hombre',mega:'hombre'},{t:'Marcas',u:'marcas'}]};
 const ESP=[['novedades','Novedades','plus'],['rebajas','Rebajas','down'],['responsable','Responsable','check'],['frio','Para el frío','sun']];
 function megaHTML(g){const cs=visibleCats().filter(c=>c.p===g);return`<div class="mega"><a class="all" href="#cat-${g}">Ver todo para ${GENS[g].toLowerCase()}</a><div class="cols">${cs.map(c=>`<a href="#cat-${c.id}">${c.n}</a>`).join('')}</div><div class="esp">${ESP.map(e=>`<a href="#esp-${e[0]}-${g}">${ic(e[2],16)}${e[1]}</a>`).join('')}</div></div>`}
 function chrome(){const u=me(),t=cartTotals(),nf=D().fav.length;
  const dev=isDev()||isGestor()?`<span class="mut" style="font-weight:700">Equipo:</span>${isDev()?`<button class="btn sm" data-a="newnote">${ic('pencil',18)}Nota</button><a class="btn sm" href="#dev">${ic('code',18)}Dev</a>`:''}${isGestor()?`<a class="btn sm" href="#gestion">${ic('gear',18)}Gestión</a>`:''}<span class="ver">v${S.version}</span><span class="mut" style="margin-left:auto">${esc(u.name)}</span>`:'';
  $('#devbar').innerHTML=dev;$('#devbar').style.display=dev?'flex':'none';
  const env=isGestor()&&S.cfg.entorno==='pruebas'?'<div id="envbar">Entorno de pruebas · acceso restringido · los correos no se envían</div>':'';$('#envbar').outerHTML=`<div id="envbar" style="display:${env?'block':'none'}">${env?'Entorno de pruebas · acceso restringido · los correos no se envían':''}</div>`;
- const cl=S.cfg.claims.map(c=>vars(c));$('#claims').innerHTML=cl.map((c,i)=>`<div class="cl ${i?'':'on'}"><span>${esc(c)}</span><button aria-label="Ver el texto completo" data-a="claimfull" data-id="${i}">i</button></div>`).join('')+'<div id="claimfull" role="status"></div>';
- clearInterval(claimTimer);let ci=0;claimTimer=setInterval(()=>{const a=$$('#claims .cl');if(a.length<2)return;a[ci].classList.remove('on');ci=(ci+1)%a.length;a[ci].classList.add('on');$('#claimfull').style.display='none'},4200);
- const ph=tel('tienda');
+ const cl=S.cfg.claims.map(c=>vars(c)),rp=Math.max(3,Math.ceil(8/Math.max(1,cl.length))),seg=cl.map(c=>`<span class="ci">${esc(c)}</span><i class="dot" aria-hidden="true"></i>`).join('').repeat(rp);
+ $('#claims').innerHTML=cl.length?`<div class="trk" aria-label="${esc(cl.join('. '))}"><div class="hf">${seg}</div><div class="hf" aria-hidden="true">${seg}</div></div>`:'';
+ clearInterval(claimTimer);const tk=$('#claims .trk');if(tk)tk.style.animationDuration=Math.max(20,Math.round(tk.scrollWidth/2/45))+'s';
  const icons=`<a class="ib" href="${loggedIn()?'#cuenta':'#acceso'}" aria-label="${loggedIn()?'Mi cuenta':'Iniciar sesión'}">${ic('user')}</a><a class="ib" href="#mi-lista" aria-label="Favoritos">${ic('heart')}${nf?`<span class="bdg">${nf}</span>`:''}</a><button class="ib" data-a="cartopen" aria-label="Cesta">${ic('bag')}${t.n?`<span class="bdg">${t.n}</span>`:''}</button>`;
- $('#mrow').innerHTML=`<button class="ib hamb" data-a="mobopen" aria-label="Abrir menú">${ic('menu')}</button><a class="logo" href="#inicio" aria-label="Tramas, inicio"><span class="rd">T</span><span class="nm">Tramas</span></a>
+ const sbt=`<button class="ib sbt" data-a="${SO?'sclose':'expand'}" aria-label="${SO?'Cerrar buscador':'Buscar'}" aria-expanded="${SO}">${ic(SO?'x':'search')}</button>`;
+ $('#mrow').className='mainrow'+(SO?' so':'');
+ $('#mrow').innerHTML=`<div class="ml"><button class="ib hamb" data-a="mobopen" aria-label="Abrir menú">${ic('menu')}</button></div><a class="logo" href="#inicio" aria-label="Tramas, inicio"><span class="rd">T</span><span class="nm">Tramas</span></a>
  <div class="sbox" role="search"><span class="si">${ic('search')}</span><input type="search" id="q" data-i="sug" placeholder="Busca camisas, lino, vestidos…" autocomplete="off" aria-label="Buscar" value="${esc(route().n==='buscar'?F.q:'')}"><div id="sug"></div></div>
- <a class="phone" href="tel:${ph.tel.replace(/\s/g,'')}"><span>¿Hablamos?</span><b>${ph.tel}</b></a>
- <button class="ib mob" data-a="mobsearch" aria-label="Buscar">${ic("search")}</button>${icons}`;
- $('#band').innerHTML=`<div class="bl"><a class="logo" href="#inicio" aria-label="Tramas, inicio"><span class="rd">T</span></a></div><ul id="mnu">${MENU().map(m=>`<li class="${m.r?'rt':''}"><a href="#${m.u}">${m.t}</a>${m.mega?megaHTML(m.mega):''}</li>`).join('')}</ul>
- <div class="br" style="margin-left:auto;color:var(--bandx)"><a class="ib phb" href="tel:${ph.tel.replace(/\s/g,'')}" aria-label="Llamar al ${ph.tel}">${ic('phone')}</a><span class="help">¿Necesitas ayuda? Contáctanos</span><button class="ib" data-a="expand" aria-label="Buscar">${ic('search')}</button>${icons}</div>`;
+ <div class="mr">${sbt}${icons}</div>`;
+ if(SO&&!SOF){SOF=1;const q=$('#q');if(q)q.focus()}
+ $('#band').innerHTML=`<div class="bl"><a class="logo" href="#inicio" aria-label="Tramas, inicio"><span class="rd">T</span></a></div><ul id="mnu">${MENU().map(m=>`<li><a href="#${m.u}">${m.t}</a>${m.mega?megaHTML(m.mega):''}</li>`).join('')}</ul>
+ <div class="br"><button class="ib" data-a="expand" aria-label="Buscar">${ic('search')}</button>${icons}</div>`;
  $('#ft').innerHTML=footer();document.body.classList.toggle('hasbar',route().n==='producto')}
 function footer(){return`<div><a class="logo" href="#inicio" style="color:inherit"><span class="rd">T</span>Tramas</a><p style="margin-top:10px;max-width:320px">Tienda de ropa ficticia de demostración. Ropa básica para mujer y hombre.</p></div>
  <div><b>Tienda</b><a href="#tienda">Toda la tienda</a><a href="#cat-mujer">Mujer</a><a href="#cat-hombre">Hombre</a><a href="#marcas">Marcas</a><a href="#nosotros">Nosotros</a><a href="#tiendas">Tiendas</a><a href="#contacto">Contacto</a></div>

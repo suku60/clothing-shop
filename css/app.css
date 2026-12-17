@@ -2941,3 +2941,33 @@ body {
 @media (min-width:600px){.rail .hs>*{flex:0 0 calc((100% - 48px)/4.5)}.brands a{flex:0 0 calc((100% - 48px)/4.5)}}
 .rail .ar{top:calc(50% - 22px)}.rail .ar.l{left:6px}.rail .ar.r{right:6px}.rail .ar.always{display:none}@media (min-width:600px){.rail .ar.always{display:grid}}
 @media (min-width:1330px){.rail{--m:calc((100vw - 1240px)/2)}.rail .ar.l{left:calc(var(--m)/-2 - 22px)}.rail .ar.r{right:calc(var(--m)/-2 - 22px)}}
+
+/* cabecera v0.5 */
+#claims{height:34px;overflow:hidden;position:relative;font-size:14px;font-weight:500}
+#claims .trk{display:flex;width:max-content;height:100%;align-items:center;animation:mq 60s linear infinite;will-change:transform}
+#claims:hover .trk,#claims:focus-within .trk{animation-play-state:paused}
+#claims .hf{display:flex;align-items:center;flex:none}
+#claims .ci{white-space:nowrap}
+.dot{display:inline-block;flex:none;width:.8em;height:.8em;border-radius:50%;background:currentColor;margin:0 1.3em}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){#claims{overflow-x:auto}#claims .trk{animation:none}}
+.mainrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.mainrow .ml{display:flex;align-items:center}
+.mainrow .mr{display:flex;align-items:center;justify-content:flex-end;gap:2px}
+.mainrow .logo{margin:0;justify-self:center}
+.mainrow .sbox{display:none}
+.mainrow.so{grid-template-columns:auto 1fr auto}
+.mainrow.so .ml{display:none}
+.mainrow.so .logo{justify-self:start}
+.mainrow.so .sbox{display:block}
+@media (max-width:899px){.mainrow.so .mr .ib:not(.sbt){display:none}.mainrow.so .logo .nm{display:none}.mainrow{gap:4px}}
+#mnu{flex:none;flex-wrap:nowrap;justify-content:center;gap:0}
+#mnu>li{display:flex;align-items:center}
+#mnu>li+li::before{content:"";width:.8em;height:.8em;border-radius:50%;background:currentColor;flex:none;margin:0 6px;opacity:.9}
+#mnu>li>a,#mnu>li>button{font-family:'Bokor',var(--fd);font-weight:400;font-size:13px;letter-spacing:.16em;padding:0 12px}
+@media (min-width:900px){
+.band{display:grid;grid-template-columns:1fr auto 1fr}
+.band .bl,.band .br{display:flex;visibility:hidden}
+.band .br{justify-content:flex-end}
+#top.col .band .bl,#top.col .band .br{visibility:visible}
+}

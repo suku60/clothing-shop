@@ -3041,8 +3041,8 @@ h1,h2{color:var(--hd)}
 @media (prefers-reduced-motion:reduce){.lg,.lgm{transition:none}}
 .sbox input{height:48px}
 /* separadores: bullet del color del texto */
-.dot{display:block;flex:none;width:.8em;height:.8em;margin:0 1.3em;border-radius:50%;background:currentColor}
-#mnu>li+li::before{content:"";width:.8em;height:.8em;background:currentColor;border-radius:50%;margin:0 6px;flex:none}
+.dot{display:block;flex:none;width:.4em;height:.4em;margin:0 1.3em;border-radius:50%;background:currentColor}
+#mnu>li+li::before{content:"";width:.4em;height:.4em;background:currentColor;border-radius:50%;margin:0 6px 2.5px;flex:none}
 /* menú de usuario */
 .um{position:relative}
 .umm{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:4px;box-shadow:0 14px 34px rgba(0,0,0,.28);padding:6px;z-index:70;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s;display:flex;flex-direction:column}

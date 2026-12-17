@@ -19,8 +19,10 @@ let S=null;
 function loadState(){let saved=null;try{const r=localStorage.getItem(KEY);if(r)saved=JSON.parse(r)}catch(e){}
  const d=defState();S=saved&&saved.users?deepMerge(d,saved):d;
  S.users.forEach(u=>{if(!u.role)u.role=u.owner?'admin':u.id==='iker'?'gestor':'cliente';if(u.email===undefined)u.email=u.id+'@demo.test'});
- if(saved&&saved.version&&saved.version<'0.2'){S.version='0.2';const v=d.versions[0];if(!S.versions.find(x=>x.v==='0.2'))S.versions.unshift(v)}
- if(saved&&saved.version&&saved.version<'0.3'){S.version='0.3';if(!S.versions.find(x=>x.v==='0.3'))S.versions.unshift(d.versions[0]);const n=S.notes.find(x=>x.id==='n2');if(n&&n.estado==='pendiente'){n.estado='hecha';n.resueltaEn='0.3'}}
+ if(saved&&saved.version&&saved.version<THEME_V){d.versions.forEach(v=>{if(!S.versions.find(x=>x.v===v.v))S.versions.push(v)});S.versions.sort((a,b)=>b.v.localeCompare(a.v,'en',{numeric:true}));
+  const n=S.notes.find(x=>x.id==='n2');if(n&&n.estado==='pendiente'){n.estado='hecha';n.resueltaEn='0.3'}
+  if(saved.version<'0.4'){S.cfg.home.orden=d.cfg.home.orden;S.cfg.home.slider=S.cfg.home.slider.slice(0,2)}
+  S.version=THEME_V}
  if(!S.cfg.pluginV)S.cfg.pluginV=THEME_V;
  if(S.me!=='guest'&&!S.users.find(u=>u.id===S.me))S.me='juanma'}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}

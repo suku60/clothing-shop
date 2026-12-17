@@ -21,6 +21,7 @@ function loadState(){let saved=null;try{const r=localStorage.getItem(KEY);if(r)s
  S.users.forEach(u=>{if(!u.role)u.role=u.owner?'admin':u.id==='iker'?'gestor':'cliente';if(u.email===undefined)u.email=u.id+'@demo.test'});
  if(saved&&saved.version&&saved.version<THEME_V){d.versions.forEach(v=>{if(!S.versions.find(x=>x.v===v.v))S.versions.push(v)});S.versions.sort((a,b)=>b.v.localeCompare(a.v,'en',{numeric:true}));
   const n=S.notes.find(x=>x.id==='n2');if(n&&n.estado==='pendiente'){n.estado='hecha';n.resueltaEn='0.3'}
+  if(saved.version<'0.5'){S.cfg.home.slider=d.cfg.home.slider;S.cfg.home.destacados=d.cfg.home.destacados;S.cfg.home.marcas=d.cfg.home.marcas;S.cfg.tienda=d.cfg.tienda;S.cfg.pagina.nosotros=d.cfg.pagina.nosotros;S.cfg.ficha=d.cfg.ficha;S.cfg.home.ventajas=d.cfg.home.ventajas}
   if(saved.version<'0.4'){S.cfg.home.orden=d.cfg.home.orden;S.cfg.home.slider=S.cfg.home.slider.slice(0,2)}
   S.version=THEME_V}
  if(!S.cfg.pluginV)S.cfg.pluginV=THEME_V;
@@ -59,11 +60,11 @@ function matsOf(p){const f=S.fichas[p.id];return f&&f.mat?f.mat:p.mat}
 function hasFicha(p){return !p.noficha||!!S.fichas[p.id]}
 function parseDesc(p){const m=(p.lg||'').match(/Composición:\s*([^.]*)\./i);const mat=[];if(m)m[1].split(/,| y /).forEach(x=>{const r=x.match(/(\d+)\s*%\s*([\wáéíóúñ ]+)/i);if(r)mat.push([r[2].trim().replace(/^./,c=>c.toUpperCase()),+r[1]])});return mat}
 const hd=p=>!!p.hideDesc&&!S.cfg.ficha.generica;
-const GEN_MAT=[['Algodón orgánico',60],['Lino',40]];
+const GEN_MAT=[['Algodón',100]];
 function fichaOf(p){const f=S.fichas[p.id]||{};let mat=f.mat||(p.noficha?parseDesc(p):p.mat);if(!mat.length&&S.cfg.ficha.generica&&p.t!=='s')mat=GEN_MAT;const seed=parseInt(hash(p.id).slice(0,3),36);
  const base={camisetas:[60,80,20,40,60],camisas:[55,75,25,30,65],jerseis:[70,55,80,40,60],sudaderas:[65,50,65,30,70],pantalones:[40,60,40,35,80],vestidos:[70,75,25,45,55],faldas:[55,65,25,35,60],abrigos:[45,40,90,25,85],accesorios:[60,50,70,20,60]}[p.c]||[50,50,50,50,50];
  const tecn=f.tecn||TECN.map((n,i)=>[n,Math.max(5,Math.min(98,base[i]+((seed>>i)%11)-5))]);
- return{mat,tecn,abr:p.abr,care:p.care,uso:f.uso||S.cfg.ficha.uso,alerg:f.alerg||alergenos(mat),adv:f.adv||S.cfg.ficha.adv,cons:f.cons||S.cfg.ficha.cons,acab:f.acab||[['Tinte reactivo sin azo','OEKO-TEX Standard 100'],['Acabado suave','sin siliconas']]}}
+ return{mat,tecn,abr:p.abr,care:p.care,uso:f.uso||S.cfg.ficha.uso,alerg:f.alerg||alergenos(mat),adv:f.adv||S.cfg.ficha.adv,cons:f.cons||S.cfg.ficha.cons,acab:f.acab||[['Lavado ácido a mano','matices únicos en cada pieza'],['Acabado mate','sin siliconas ni brillos'],['Tinte reactivo sin azo','OEKO-TEX Standard 100']]}}
 function alergenos(mat){const t=mat.map(m=>norm(m[0])).join(' ');const a=[];if(t.includes('lana')||t.includes('merino'))a.push('Contiene fibras de lana, que pueden irritar la piel sensible.');if(t.includes('elast'))a.push('Contiene elastano.');if(t.includes('piel'))a.push('Piel de origen animal.');return a.length?a.join(' '):'No contiene alérgenos conocidos.'}
 function parseNum(r){const n=String(r).match(/\d+/g)||[];return n.map(Number)}
 function guideOf(p){if(p.t==='s'||p.t==='u'||(p.noguia&&!S.cfg.ficha.generica))return{none:p.noguia||'Sin guía.'};

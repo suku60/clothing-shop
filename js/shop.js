@@ -24,13 +24,13 @@ function chrome(){const u=me(),t=cartTotals(),nf=D().fav.length;
  const sbt=`<button class="ib sbt" data-a="${SO?'sclose':'expand'}" aria-label="${SO?'Cerrar buscador':'Buscar'}" aria-expanded="${SO}">${ic(SO?'x':'search')}</button>`;
  $('#mrow').className='mainrow'+(SO?(matchMedia('(min-width:900px)').matches?' so sx':' ms'):'');
  $('#mrow').innerHTML=`<div class="ml"><button class="ib hamb" data-a="mobopen" aria-label="Abrir menú">${ic('menu')}</button></div><a class="logo" href="#inicio" aria-label="Disobedient, inicio"><img class="lg" src="img/disobedient.png" alt="Disobedient"><img class="lgm" src="img/mark.png" alt="" aria-hidden="true"></a>
- <div class="sbox" role="search"><span class="si">${ic('search')}</span><input type="search" id="q" data-i="sug" placeholder="Busca camisas, lino, vestidos…" autocomplete="off" aria-label="Buscar" value="${esc(route().n==='buscar'?F.q:'')}"><div id="sug"></div></div>
+ <div class="sbox" role="search"><span class="si">${ic('search')}</span><input type="search" id="q" data-i="sug" placeholder="Busca sudaderas, lavado ácido, cargo…" autocomplete="off" aria-label="Buscar" value="${esc(route().n==='buscar'?F.q:'')}"><div id="sug"></div></div>
  <div class="mr">${sbt}${icons}</div>`;
  if(SO&&!SOF){SOF=1;const q=$('#q');if(q)q.focus()}
  $('#band').innerHTML=`<div class="bl"><a class="logo" href="#inicio" aria-label="Disobedient, inicio"><img class="lg" src="img/disobedient.png" alt="Disobedient"></a></div><ul id="mnu">${MENU().map(m=>`<li><a href="#${m.u}"><span>${m.t}</span></a>${m.mega?megaHTML(m.mega):''}</li>`).join('')}</ul>
  <div class="br"><button class="ib" data-a="expand" aria-label="Buscar">${ic('search')}</button>${icons}</div>`;
  $('#ft').innerHTML=footer();document.body.classList.toggle('hasbar',route().n==='producto')}
-function footer(){return`<div><a class="logo" href="#inicio" style="color:inherit"><img class="lg" src="img/disobedient.png" alt="Disobedient"></a><p style="margin-top:10px;max-width:320px">Tienda de ropa ficticia de demostración. Ropa básica para mujer y hombre.</p></div>
+function footer(){return`<div><a class="logo" href="#inicio" style="color:inherit"><img class="lg" src="img/disobedient.png" alt="Disobedient"></a><p style="margin-top:10px;max-width:320px">Tienda de ropa ficticia de demostración. Ropa underground para mujer y hombre.</p></div>
  <div><b>Tienda</b><a href="#tienda">Toda la tienda</a><a href="#cat-mujer">Mujer</a><a href="#cat-hombre">Hombre</a><a href="#marcas">Marcas</a><a href="#nosotros">Nosotros</a><a href="#tiendas">Tiendas</a><a href="#contacto">Contacto</a></div>
  <div><b>Legal</b><a href="#legal-aviso">Aviso legal</a><a href="#legal-privacidad">Privacidad</a><a href="#cookies">Política de cookies</a><a href="#legal-condiciones">Condiciones</a><a href="#legal-compromisos">Compromisos</a></div>
  <div class="mut" style="grid-column:1/-1;color:inherit;opacity:.7">© 2026 Disobedient · Tema v${THEME_V} · Plugin v${S.cfg.pluginV}</div>`}
@@ -45,7 +45,7 @@ function sugHTML(q){if(norm(q).length<2)return'';const s=suggest(q);let h='';
  return h?h+`<a href="#buscar" data-a="sugall">Ver todos los resultados de «${esc(q)}»</a>`:'<p class="mut" style="padding:10px">Sin sugerencias. Prueba con otra palabra.</p>'}
 
 /* ---------- tarjeta de producto ---------- */
-function tagsOf(p){return(sale(p)?'<span class="tag sale">Oferta</span>':'')+(isNew(p)?'<span class="tag new">Novedad</span>':'')+(p.s?'<span class="tag ok">Responsable</span>':'')}
+function tagsOf(p){return(sale(p)?'<span class="tag sale">Oferta</span>':'')+(isNew(p)?'<span class="tag new">Novedad</span>':'')}
 function card(p,tags){const hex=colHex(p.col[0]),f=D().fav.includes(p.id),out=!inStock(p),b=brandOf(p);
  const vari=p.sizes.length>1&&p.t!=='s';
  const avs=p.sizes.filter(s=>stockOf(p,s)>0);
@@ -61,10 +61,11 @@ function rail(list,id){const l=list.filter(Boolean);if(!l.length)return'';return
 /* ---------- portada ---------- */
 function slide(s,i){const hex=colHex(((P.find(p=>p.c===s.cat)||P[0]).col)[0]);const pa=P.find(p=>p.c===s.cat)||P[0];
  if(s.tipo===2&&PM[s.pid]){const p=PM[s.pid];return`<div class="sl" role="group" aria-label="Pantalla ${i+1}"><div class="tx"><h2>${esc(s.t)}</h2><p>${esc(vars(s.x))}</p><div class="row"><span class="hand">${esc(p.n)} · ${eur(p.p)}</span></div><a class="btn pri" href="#producto-${p.id}">${esc(s.bt||'Ver producto')}</a></div><div class="art">${art(p,colHex(p.col[0]))}</div></div>`}
+ if(s.tipo===4)return`<div class="sl i4" role="group" aria-label="Pantalla ${i+1}" style="background-image:url('${esc(s.img||'img/hero.png')}')"><div class="tx"><h2>${esc(s.t)}</h2><p>${esc(vars(s.x))}</p><a class="btn pri" href="#${s.u||'tienda'}">${esc(s.bt||'Ver')}</a></div></div>`;
  if(s.tipo===3)return`<div class="sl i3" role="group" aria-label="Pantalla ${i+1}"><div class="full" style="background:${tint(hex)}">${art(pa,hex)}</div><div class="tx" style="position:absolute;left:22px;bottom:70px"><a class="btn pri" href="#${s.u||'tienda'}">${esc(s.bt||'Ver')}</a></div></div>`;
  const ov=(s.ov||[]).slice(0,4).map((o,k)=>`<span class="ov" style="top:${12+k*18}%;right:${6+(k%2)*22}%">${esc(o)}</span>`).join('');
  return`<div class="sl" role="group" aria-label="Pantalla ${i+1}"><div class="tx"><h2>${esc(s.t)}</h2><p>${esc(vars(s.x))}</p><a class="btn pri" href="#${s.u||'tienda'}">${esc(s.bt||'Ver más')}</a></div><div class="art">${art(pa,hex)}</div>${ov}</div>`}
-function hero(sl){if(!sl.length)return'';return`<div class="hero" id="hero"><div class="trk" tabindex="0" aria-label="Pantallas destacadas">${sl.map(slide).join('')}</div><div class="dts">${sl.map((s,i)=>`<button data-a="slide" data-id="${i}" aria-label="Ir a la pantalla ${i+1}" ${i?'':'aria-current="true"'}></button>`).join('')}</div></div>`}
+function hero(sl){if(!sl.length)return'';return`<div class="hero" id="hero"><div class="trk" tabindex="0" aria-label="Pantallas destacadas">${sl.map(slide).join('')}</div>${sl.length<2?'':`<div class="dts">${sl.map((s,i)=>`<button data-a="slide" data-id="${i}" aria-label="Ir a la pantalla ${i+1}" ${i?'':'aria-current="true"'}></button>`).join('')}</div>`}</div>`}
 const STARS=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 function catsHTML(g){const cs=visibleCats().filter(c=>c.p===g).slice(0,6);return`<div class="cats6">${cs.map(c=>{const p=P.find(x=>x.c===c.t&&x.g.includes(g))||P[0],hx=colHex(p.col[0]);return`<a href="#cat-${c.id}"><div class="tile" style="background:${tint(hx)}">${art(p,hx)}</div><span>${c.n}</span></a>`}).join('')}</div>`}
 function homeSec(id,t){const h=S.cfg.home,all=h.destacados.map(i=>PM[i]).filter(p=>p&&inStock(p));const destIds=new Set(all.map(p=>p.id));
@@ -77,12 +78,12 @@ function homeSec(id,t){const h=S.cfg.home,all=h.destacados.map(i=>PM[i]).filter(
  case'ocasion':return`<h2>${esc(t)}</h2><div class="row">${OCAS.map(o=>`<a class="btn" href="#esp-ocasion-${o}">${o.charAt(0).toUpperCase()+o.slice(1)}</a>`).join('')}</div>`;
  case'asesoria':return`<div class="card row sb"><div><h2>${esc(t)}</h2><p class="mut">Una estilista te ayuda a acertar con la talla y a combinar tus prendas.</p></div><a class="btn pri" href="#estilistas">Hablar con una estilista</a></div>`;
  case'marcas':{const bs=h.marcas.map(i=>BRANDS.find(b=>b.id===i)).filter(Boolean);return`<h2>${esc(t)}</h2><div class="rail br"><button class="ar l always" data-a="bl" aria-label="Marca anterior">${ic('back')}</button><div class="brands" id="brands">${bs.map(b=>`<a href="#marca-${b.id}">${esc(b.n)}</a>`).join('')}</div><button class="ar r always" data-a="br" aria-label="Marca siguiente">${ic('next')}</button></div>`}
- case'historia':return`<div class="story"><h2>${esc(t)}</h2><p>Empezamos en 2019 con una selección pequeña de básicos. Hoy seguimos eligiendo cada prenda una a una.</p><a class="btn pri" href="#nuestra-historia">Leer nuestra historia</a></div>`;
+ case'historia':return`<div class="story"><h2>${esc(t)}</h2><p>Empezamos en 2019 con una selección pequeña de negros lavados. Hoy seguimos eligiendo cada prenda una a una.</p><a class="btn pri" href="#nuestra-historia">Leer nuestra historia</a></div>`;
  case'opiniones':return`<h2>${esc(t)}</h2><div class="cards c4">${h.resenas.map(i=>REVIEWS[i]).filter(Boolean).map((r,k)=>`<div class="rev"><span class="stars" aria-label="${r.t} de 5">${STARS(r.t)}</span><b>${esc(r.n)}</b><div class="t ${wide()?'':'cl'}" id="rv${k}">${esc(r.x)}</div>${wide()?'':`<button class="btn sm" data-a="more" data-id="rv${k}">Leer más</button>`}</div>`).join('')}</div>`;
  case'tiendas':return`<h2>${esc(t)}</h2><div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${S.cfg.tiendas.map(s=>{const tl=tel(s.tel);return`<div class="card stack"><h3>${esc(s.n)}</h3><p>${esc(s.dir)}</p><p class="mut">${esc(s.horario)}</p><div class="row"><a class="btn sm" href="tel:${tl.tel.replace(/\s/g,'')}">${ic('phone',16)}${tl.tel}</a><a class="btn sm" href="${waUrl(s.tel)}">${ic('wa',16)}WhatsApp</a><a class="btn sm" href="#tienda-${s.id}">Ver tienda</a></div></div>`}).join('')}</div>`;
  case'porque':return`<h2>${esc(t)}</h2><p>Porque elegimos cada prenda con criterio y te acompañamos hasta que te quede bien.</p>`}
  return''}
-VIEWS.inicio=()=>{const h=S.cfg.home;return`<div class="stack" style="gap:0"><h1 class="sr">Disobedient: tienda de ropa básica y sostenible para mujer y hombre</h1>${h.orden.filter(o=>o[1]).map(o=>`<section class="sec" data-sec="${o[0]}">${homeSec(o[0],o[2])}</section>`).join('')}</div>`}
+VIEWS.inicio=()=>{const h=S.cfg.home;return`<div class="stack" style="gap:0"><h1 class="sr">Disobedient: ropa underground de lavado ácido para mujer y hombre</h1>${h.orden.filter(o=>o[1]).map(o=>`<section class="sec" data-sec="${o[0]}">${homeSec(o[0],o[2])}</section>`).join('')}</div>`}
 AFTER.inicio=()=>{startBrands();bindHero()};
 function bindHero(){const t=$('#hero .trk');if(!t)return;t.addEventListener('scroll',()=>{const i=Math.round(t.scrollLeft/t.clientWidth);$$('#hero .dts button').forEach((b,k)=>{if(k===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})})}
 function startBrands(){clearInterval(brandTimer);const b=$('#brands');if(!b)return;let pause=false;['mouseenter','focusin'].forEach(e=>b.addEventListener(e,()=>pause=true));['mouseleave','focusout'].forEach(e=>b.addEventListener(e,()=>pause=false));
@@ -101,7 +102,7 @@ const FACETS=[
 {k:'temp',l:'Temporada',get:p=>[p.te]},
 {k:'ocas',l:'Ocasión',get:p=>p.oc},
 {k:'carac',l:'Características',get:p=>p.car}];
-const TOGGLES=[['sale','Oferta',p=>sale(p)],['nuevo','Novedad',p=>isNew(p)],['resp','Responsable',p=>!!p.s],['recog','Solo recogida',p=>!!p.pickup]];
+const TOGGLES=[['sale','Oferta',p=>sale(p)],['nuevo','Novedad',p=>isNew(p)],['recog','Solo recogida',p=>!!p.pickup]];
 const pins=()=>D().pins||[];
 const popular=p=>parseInt(hash(p.id+'v').slice(0,3),36)%100;
 function applyF(list,skip){return list.filter(p=>{if(F.g&&!p.g.includes(F.g))return false;if(p.p>F.max||p.p<F.min)return false;
@@ -161,7 +162,8 @@ function calcOut(p){const c=PS.calc,g=guideOf(p);if(g.none)return'';const rows=G
  <div class="row sb"><span>Coste por puesta</span><b class="price">${eur(pr/puestas)}</b></div><div class="row sb"><span>Coste por mes de uso</span><b class="price">${eur(pr/c.mo)}</b></div><p class="mut">Con ${c.u} puestas al mes durante ${c.mo} meses (${puestas} puestas).</p><button class="btn wine full" data-a="cadd2" data-id="${p.id}" data-sz="${sz}">${ic('bag',18)}Añadir la ${sz} a la cesta</button></div>`}
 function accordions(p){const F2=S.cfg.ficha,pe=F2.pest,f=fichaOf(p),out=[];const sel=PS.sz||p.sizes[Math.floor(p.sizes.length/2)];
  const mk=(k,body,extra)=>{if(pe[k]&&pe[k].m&&body)out.push(`<details ${extra||''}><summary>${esc(pe[k].t)}</summary><div style="padding-bottom:14px">${body}</div></details>`)};
- if(!hd(p)&&(p.lg||p.d))out.push(`<details open><summary>Por qué elegirla</summary><div style="padding-bottom:14px">${rich(p.lg||p.d)}</div></details>`);
+ if(!hd(p)&&(p.lg||p.d))out.push(`<details open><summary>La pieza</summary><div style="padding-bottom:14px">${rich(p.lg||p.d)}</div></details>`);
+ ((F2.cat[p.c])||[]).filter(x=>/Lavado/.test(x.t)).forEach(x=>out.push(`<details open><summary>${esc(x.t)}</summary><div style="padding-bottom:14px">${esc(x.x)}</div></details>`));
  if(f.mat.length)mk('ing',`<div class="stack" style="gap:6px">${f.mat.map(m=>{const ic_=(ICONMAT.find(x=>norm(m[0]).includes(x[0]))||[0,'🧵'])[1];return`<div class="row nw"><span class="icn">${ic_}</span><span style="flex:1">${esc(m[0])}</span><b>${m[1]} %</b></div>`}).join('')}</div><p class="mut" style="margin-top:8px">Etiqueta: ${esc(f.mat.map(m=>m[1]+'% '+m[0].toLowerCase()).join(', '))}</p>`);
  if(f.mat.length)mk('ana',`<div class="stack" style="gap:8px">${f.tecn.map(t=>`<div class="mrow"><span>${t[0]}</span><div class="bar"><i data-w="${t[1]}"></i></div><b>${t[1]} %</b></div>`).join('')}</div>`);
  if(f.mat.length)mk('adi',`<ul style="margin:0;padding-left:20px">${f.acab.map(a=>`<li>${esc(a[0])} (${esc(a[1])})</li>`).join('')}</ul>`);
@@ -169,8 +171,9 @@ function accordions(p){const F2=S.cfg.ficha,pe=F2.pest,f=fichaOf(p),out=[];const
  const g=guideOf(p);if(!g.none){const r=(g.rows.find(x=>x[1]===sel)||g.rows[0]);mk('med',`<div class="row nw"><div style="width:110px;flex:none">${art(p,colHex(p.col[0]))}</div><div><p>Talla <b>${r[1]}</b></p><p>${g.cols[1]}: <b>${r[2]}</b></p><p>${g.cols[2]}: <b>${r[3]}</b></p><p class="mut">Medidas de la prenda en cm, tomadas en plano.</p></div></div>`)}
  if(pe.guia&&pe.guia.m&&p.t!=='s'){if(g.none)out.push(`<details><summary>${esc(pe.guia.t)}</summary><div style="padding-bottom:14px" class="stack"><p>${esc(g.none)}</p><a class="btn" href="${waUrl('tienda','Hola, necesito ayuda con la talla de '+p.n)}">${ic('wa',18)}Preguntar por WhatsApp</a></div></details>`);else out.push(`<details><summary>${esc(pe.guia.t)}</summary><div style="padding-bottom:14px" class="stack"><div class="tw"><table><thead><tr><th>${g.c1}</th>${g.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${g.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><button class="btn" data-a="dlguide" data-id="${p.id}">Descargar la guía (CSV)</button></div></details>`)}
  mk('uso',esc(f.uso));mk('alerg',esc(f.alerg));mk('adv',esc(f.adv));mk('cons',`<div class="stack" style="gap:6px">${(f.care||[]).map(c=>CARE[c]?`<div class="row nw"><span class="icn">${CARE[c][0]}</span>${CARE[c][1]}</div>`:'').join('')}</div><p style="margin-top:8px">${esc(f.cons)}</p>`);
+ out.push(`<details><summary>Envío y devoluciones</summary><div style="padding-bottom:14px">Plazo de ${esc(vars('{entrega}'))}, de lunes a viernes. Envío gratis desde ${S.cfg.envios.gratisDesde} €. Devolución gratuita en 30 días, sin preguntas.</div></details>`);
  mk('mm',`<div class="vid" data-lazy="1"><span class="mut">Se carga al abrir</span></div>`,'data-lazyd="1"');
- ((F2.cat[p.c])||[]).forEach(x=>out.push(`<details><summary>${esc(x.t)}</summary><div style="padding-bottom:14px">${esc(x.x)}</div></details>`));
+ ((F2.cat[p.c])||[]).filter(x=>!/Lavado/.test(x.t)).forEach(x=>out.push(`<details><summary>${esc(x.t)}</summary><div style="padding-bottom:14px">${esc(x.x)}</div></details>`));
  if(g&&!g.none){const c=PS.calc;out.push(`<details class="hi" id="calcd"><summary>Calcula tu talla</summary><div class="calc stack" style="margin-bottom:14px"><div class="row"><div style="flex:1;min-width:140px"><label for="cm">${g.c1}</label><input id="cm" data-i="cm" inputmode="decimal" placeholder="Ej. 92" value="${esc(c.m)}"></div><div style="flex:1;min-width:140px"><label for="cf">Cómo te gusta</label><select id="cf" data-i="cf"><option value="slim" ${c.fit==='slim'?'selected':''}>Ajustado</option><option value="normal" ${c.fit==='normal'?'selected':''}>Normal</option><option value="holgado" ${c.fit==='holgado'?'selected':''}>Holgado</option></select></div></div><div class="row"><div style="flex:1;min-width:140px"><label for="cu">Puestas al mes</label><input id="cu" type="number" min="1" max="30" data-i="cu" value="${c.u}"></div><div style="flex:1;min-width:140px"><label for="cmo">Meses de uso</label><select id="cmo" data-i="cmo">${[6,12,24,36].map(v=>`<option ${c.mo===v?'selected':''}>${v}</option>`).join('')}</select></div></div><div id="calcout">${calcOut(p)}</div></div></details>`)}
  return out.join('')}
 VIEWS.producto=id=>{const p=PM[id];if(!p)return VIEWS[404]();if(PS.pid!==id){PS.pid=id;PS.sz=p.sizes.length===1?p.sizes[0]:'';PS.qty=1;PS.calc.m='';PS.calc.sz=''}
@@ -194,7 +197,7 @@ VIEWS.producto=id=>{const p=PM[id];if(!p)return VIEWS[404]();if(PS.pid!==id){PS.
  ${p.t!=='s'&&p.t!=='u'?`<div class="row sb"><h3>Talla</h3><span class="mut">${FIT[p.fit]}</span></div>${szBox(p,sz)}<button class="btn sm" data-a="gotoguide" style="align-self:flex-start">${ic('ruler',18)}Guía de tallas</button>`:''}
  ${buy}
  <a class="btn" href="${waUrl('tienda','Hola, me interesa '+p.n+' ('+location.href+')')}">${ic('wa',18)}Preguntar por WhatsApp</a>
- <div class="pills"><a href="#cat-${catId}">${GENS[gn]&&p.c!=='accesorios'?GENS[gn]+' · ':''}${catName(p.c)}</a><a href="#marca-${b.id}">${esc(b.n)}</a>${p.s?'<a href="#esp-responsable">Responsable</a>':''}</div>
+ <div class="pills"><a href="#cat-${catId}">${GENS[gn]&&p.c!=='accesorios'?GENS[gn]+' · ':''}${catName(p.c)}</a><a href="#marca-${b.id}">${esc(b.n)}</a></div>
  <div>${accordions(p)}</div></div></div>
  ${S.cfg.ficha.pest.rec.m&&others.length?`<section class="sec"><h2>Otras prendas de ${esc(b.n)}</h2>${rail(others.filter(inStock).slice(0,8))}</section>`:''}
  ${!hd(p)&&cmp.length?`<section class="sec"><h2>El complemento perfecto</h2>${rail(cmp)}</section>`:''}${four}

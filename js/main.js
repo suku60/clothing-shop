@@ -1,7 +1,7 @@
 "use strict";
 /* Arranque, enrutado, eventos y utilidades de página. */
 const TITLES={inicio:'Inicio',tienda:'Tienda',cat:'Categoría',marca:'Marca',marcas:'Marcas',descuentos:'Descuentos',esp:'Selección',buscar:'Búsqueda',producto:'Producto',cesta:'Cesta',pago:'Finalizar compra',gracias:'Gracias',acceso:'Acceso',cuenta:'Mi cuenta',gestion:'Gestión',dev:'Desarrollo','mi-lista':'Favoritos'};
-function setMeta(){const r=route();let t=TITLES[r.n]||(S.cfg.pagina[r.n]&&S.cfg.pagina[r.n].t)||'Disobedient',d='Disobedient: tienda de ropa ficticia para mujer y hombre. Ropa básica con tejidos responsables.';
+function setMeta(){const r=route();let t=TITLES[r.n]||(S.cfg.pagina[r.n]&&S.cfg.pagina[r.n].t)||'Disobedient',d='Disobedient: tienda de ropa ficticia para mujer y hombre. Lavado ácido, cortes cropped y negros con peso.';
  const old=$('#ld');if(old)old.remove();
  if(r.n==='producto'&&PM[r.a]){const p=PM[r.a];t=p.n;d=p.d||d;const s=document.createElement('script');s.type='application/ld+json';s.id='ld';s.textContent=JSON.stringify({'@context':'https://schema.org','@type':'Product',name:p.n,description:p.d||'',brand:{'@type':'Brand',name:brandOf(p).n},offers:{'@type':'Offer',priceCurrency:'EUR',price:p.p,availability:inStock(p)?'https://schema.org/InStock':'https://schema.org/OutOfStock'}});document.head.appendChild(s)}
  if(r.n==='cat'&&catNode(r.a))t=(catNode(r.a).g?GENS[catNode(r.a).g]+' · ':'')+catNode(r.a).n;

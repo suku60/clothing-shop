@@ -3125,3 +3125,23 @@ h1,h2{color:var(--hd)}
 html:not([data-theme="light"]) .lg,html:not([data-theme="light"]) .lgm{filter:brightness(0) invert(1)}
 /* modo claro: la barra plegada es oscura, el logo allí va en blanco */
 html[data-theme="light"] .band .lg{filter:brightness(0) invert(1)}
+
+/* hero v0.5: un slide a todo el ancho con foto de fondo y texto a la izquierda */
+.sec[data-sec="slider"]{padding-left:0;padding-right:0;margin-left:0;margin-right:0;max-width:none}
+.hero{width:100%;border-radius:0}
+.hero .sl.i4{padding:0 var(--gut);aspect-ratio:2/1;min-height:420px;max-height:80vh;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;background-color:#101012;background-size:cover;background-position:right center;background-repeat:no-repeat;background-image:none}
+.hero .sl.i4 .tx{max-width:min(46%,560px);gap:18px;color:#D8D2C7}
+.hero .sl.i4 h2{font-family:var(--fd);font-weight:700;font-size:clamp(34px,5vw,72px);line-height:.98;letter-spacing:.02em;margin:0;color:#D8D2C7;text-wrap:balance}
+.hero .sl.i4 p{font-size:clamp(15px,1.4vw,19px);line-height:1.5;margin:0;color:#D8D2C7;opacity:.85;max-width:44ch}
+.hero .sl.i4 .btn.pri{align-self:flex-start;letter-spacing:.12em;font-weight:700}
+@media (max-width:899px){
+.hero .sl.i4{aspect-ratio:auto;min-height:560px;align-items:flex-end;padding-bottom:32px;background-position:72% center}
+.hero .sl.i4::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(16,16,18,.92) 0,rgba(16,16,18,.55) 45%,rgba(16,16,18,0) 80%)}
+.hero .sl.i4 .tx{max-width:100%}
+}
+html{overflow-x:clip}
+.sec[data-sec="slider"]{width:100vw;margin-left:calc(50% - 50vw);margin-right:0}
+.hero .sl.i4{aspect-ratio:auto;height:clamp(440px,50vw,calc(100svh - 230px));max-height:none;background-position:right 30%}
+@media (max-width:899px){.hero .sl.i4{height:min(620px,calc(100svh - 200px));min-height:520px}}
+.sec[data-sec="slider"]{margin-top:-16px}
+@media (max-width:899px){.hero .sl.i4{background-size:auto 74%;background-position:80% 0}}

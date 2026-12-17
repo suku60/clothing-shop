@@ -199,7 +199,7 @@ function setCol(want){const t=$('#top');if(t.classList.contains('col')===want)re
  if(anim){
   els.forEach((e,i)=>{const s=getComputedStyle(e),c=cur[i],from={maxHeight:c.h+'px',opacity:c.o,paddingTop:c.pt,paddingBottom:c.pb,visibility:'visible'},
    to=want?{maxHeight:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px',visibility:'visible'}:{maxHeight:e.offsetHeight+'px',opacity:1,paddingTop:s.paddingTop,paddingBottom:s.paddingBottom,visibility:'visible'};
-   CGA.push(e.animate([from,to],{duration:T,easing:EASE}))});
+   CGA.push(e.animate(want?[from,{...to,opacity:0,offset:.5},to]:[from,to],{duration:T,easing:EASE}))});
   const fly=(el,from)=>{if(!el||!from)return;const r=el.getBoundingClientRect();if(!r.width)return;
    CGA.push(el.animate([{transformOrigin:'0 0',transform:`translate(${from.left-r.left}px,${from.top-r.top}px) scale(${from.width/r.width})`},{transformOrigin:'0 0',transform:'none'}],{duration:T,easing:EASE}))};
   if(want)fly(lgB,rm);else fly(lgM,rb)}

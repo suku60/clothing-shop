@@ -3104,7 +3104,7 @@ h1,h2{color:var(--hd)}
 @media (prefers-reduced-motion:reduce){.mainrow .sbox{transition:none!important}}
 
 /* menú: el fondo del hover solo rodea las letras */
-#mnu>li>a>span{display:inline-block;line-height:1.4;padding:4px 12px;border-radius:50%;transition:background .25s,color .25s}
+#mnu>li>a>span{display:inline-block;line-height:1.4;padding:4px 12px;border-radius:999px;transition:background .25s,color .25s}
 #mnu>li>a{padding:0 4px}
 #mnu>li:hover>a>span,#mnu>li:focus-within>a>span{background:var(--ac);color:var(--acx)}
 #mnu{align-self:stretch}#mnu>li{align-self:stretch}
@@ -3117,6 +3117,6 @@ h1,h2{color:var(--hd)}
 #top.col #claims{display:block}
 #top.col .mainrow{display:grid}
 #top.col #claims,#top.col .mainrow{max-height:0;opacity:0;visibility:hidden;pointer-events:none;padding-top:0;padding-bottom:0}
-.band .bl,.band .br{opacity:0;transition:opacity .3s,visibility 0s .3s}
-#top.col .band .bl,#top.col .band .br{opacity:1;visibility:visible;transition:opacity .3s .1s}
+.band .bl,.band .br{opacity:0;transition:none}
+#top.col .band .bl,#top.col .band .br{opacity:1;visibility:visible;transition:opacity .2s .2s}
 }

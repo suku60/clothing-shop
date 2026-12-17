@@ -742,8 +742,8 @@ td {
     top: 100%;
     background: var(--card);
     color: var(--tx);
-    border: 2.5px solid var(--tx);
-    border-radius: 4px 22px 6px 24px/22px 5px 24px 6px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
     padding: 18px 22px;
     box-shadow: 0 18px 40px rgba(0, 0, 0, .25);
     z-index: 45
@@ -2960,7 +2960,6 @@ h1,h2{color:var(--hd)}
 .price,.mi,.mut a{color:var(--lk)}
 #mn p a{text-decoration:underline}
 #claims{background:#830000;color:#FFF}
-#claims .dot{background:#FE7F2D}
 #envbar{color:#000}
 .tag.new{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 .tag.ok{background:none}
@@ -2972,10 +2971,28 @@ h1,h2{color:var(--hd)}
 .hero .sl .ov{color:var(--tx)}
 .sbt .ico,.ib.th .ico{transition:transform .35s}
 .ib.th:hover .ico{transform:rotate(30deg)}
-@media (max-width:560px){.mainrow .mr .ib.us{display:none}}
+@media (max-width:560px){.mainrow .mr .um{display:none}}
 
-/* logotipo Disobedient (máscara: toma el color del tema) */
-.lg{display:block;height:30px;aspect-ratio:900/176;background:var(--hd);-webkit-mask:url(../img/disobedient.png) center/contain no-repeat;mask:url(../img/disobedient.png) center/contain no-repeat}
-.band .lg,footer .lg{background:var(--bandx)}
-.band .lg{height:22px}
-@media (max-width:899px){.lg{height:24px}.mainrow.so .lg{height:15px}}
+/* logotipos (siempre en su rojo original) */
+.logo{display:grid;align-items:center;justify-items:center}
+.logo>*{grid-area:1/1}
+.lg{--lh:30px;display:block;height:var(--lh);width:calc(var(--lh)*5.114);object-fit:contain;transition:opacity .38s,width .38s}
+.lgm{--sh:48px;display:block;height:var(--sh);width:0;opacity:0;object-fit:contain;transition:opacity .38s,width .38s}
+.mainrow.sx .lg{opacity:0;width:0}
+.mainrow.sx .lgm{opacity:1;width:var(--sh)}
+.band .lg{--lh:22px}
+@media (max-width:899px){.lg{--lh:24px}}
+@media (prefers-reduced-motion:reduce){.lg,.lgm{transition:none}}
+.sbox input{height:48px}
+/* separadores con el logo en círculo */
+.dot{display:block;flex:none;width:1.6em;height:1.6em;margin:0 .9em;border-radius:50%;background:none}
+#mnu>li+li::before{content:"";width:1.8em;height:1.8em;background:url(../img/dot.png) center/contain no-repeat;border-radius:50%;margin:0 4px;opacity:1;flex:none}
+/* menú de usuario */
+.um{position:relative}
+.umm{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:4px;box-shadow:0 14px 34px rgba(0,0,0,.28);padding:6px;z-index:70;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s;display:flex;flex-direction:column}
+.um.open .umm{opacity:1;visibility:visible;transition:opacity .2s}
+.umm .uh{padding:8px 12px 10px;font-size:13px;color:var(--tx2);border-bottom:1px solid var(--line);margin-bottom:4px}
+.umm a,.umm button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--tx);font:inherit;font-size:15px;text-align:left;text-decoration:none;border-radius:3px;cursor:pointer;width:100%}
+.umm a:hover,.umm button:hover,.umm a:focus-visible,.umm button:focus-visible{background:var(--ac);color:var(--acx)}
+.umm .sep{height:1px;background:var(--line);margin:4px 0}
+@media (prefers-reduced-motion:reduce){.umm{transition:none}}

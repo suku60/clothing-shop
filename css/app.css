@@ -3123,3 +3123,5 @@ h1,h2{color:var(--hd)}
 
 /* logos: blancos sobre fondo negro (tema oscuro), rojos en el claro */
 html:not([data-theme="light"]) .lg,html:not([data-theme="light"]) .lgm{filter:brightness(0) invert(1)}
+/* modo claro: la barra plegada es oscura, el logo allí va en blanco */
+html[data-theme="light"] .band .lg{filter:brightness(0) invert(1)}

@@ -1,27 +1,83 @@
 /* Disobedient · estilos. Todo el aspecto sale de estos tokens: tipos de letra y estilo definitivos se cambian aquí. */
+/* ============ PALETA (guía de color) ============
+   Familias por tono: red → orange → green → neutral.
+   Número = claridad dentro de cada familia (más alto = más claro). */
 :root {
-    --bg: #151211;
-    --card: #1D1A19;
-    --soft: #262221;
-    --line: #3A3331;
-    --bd: #7D6965;
-    --tx: #FFC3C2;
-    --tx2: whitesmoke;
-    --ac: #FF7776;
-    --acx: #151211;
-    --wine: #FF7776;
-    --winex: #151211;
-    --band: #100E0D;
-    --bandx: whitesmoke;
-    --dng: #7A1612;
-    --dngx: #FFDAD6;
-    --ok: #6FD9A0;
-    --warn: #FFB454;
+    --red-300: #830000;      /* burdeos: identidad, cabecera, bloques de marca */
+    --red-500: #BC0202;      /* rojo: acción principal en claro */
+    --red-700: #FF0000;      /* rojo vivo: solo detalles puntuales */
+    --orange-500: #FE7F2D;   /* naranja: acción principal en oscuro, avisos */
+    --green-300: #0B6B3A;    /* ok sobre claro */
+    --green-600: #6FD9A0;    /* ok sobre oscuro */
+    --neutral-0: #000000;
+    --neutral-100: #141414;  /* grafito: fondo oscuro */
+    --neutral-200: #241C1C;  /* tarjetas oscuras */
+    --neutral-250: #2A1B19;  /* resplandor del fondo oscuro */
+    --neutral-300: #3A3030;  /* líneas oscuras */
+    --neutral-400: #5A5050;  /* texto secundario claro */
+    --neutral-500: #8A8080;  /* bordes de controles */
+    --neutral-700: #D6CDCD;  /* texto secundario oscuro */
+    --neutral-800: #E5DFDE;  /* líneas claras */
+    --neutral-900: #F5F1F0;  /* superficies claras */
+    --neutral-1000: #FFFFFF;
+
+    /* ---- Tokens de uso (tema oscuro por defecto) ---- */
+    --bg: var(--neutral-100);
+    --card: var(--neutral-200);
+    --soft: var(--neutral-0);
+    --line: var(--neutral-300);
+    --bd: var(--neutral-500);
+    --tx: var(--neutral-1000);
+    --tx2: var(--neutral-700);
+    --hd: var(--neutral-1000);      /* titulares */
+    --lk: var(--orange-500);        /* enlaces y precios */
+    --ac: var(--orange-500);        /* botón principal */
+    --acx: var(--neutral-0);
+    --ach: var(--neutral-1000);     /* hover del botón principal */
+    --achx: var(--neutral-0);
+    --wine: var(--red-300);
+    --winex: var(--neutral-1000);
+    --hbg: var(--neutral-0);        /* cabecera (fila principal) */
+    --band: var(--neutral-0);       /* barra del menú */
+    --bandx: var(--neutral-1000);
+    --dng: var(--red-300);
+    --dngx: var(--neutral-1000);
+    --ok: var(--green-600);
+    --warn: var(--orange-500);
+    --fc: var(--neutral-1000);      /* anillo de foco */
+    --gs: var(--orange-500);        /* trazo de las prendas */
+    --glow: var(--neutral-250);
+    --lc: var(--orange-500);        /* cargador */
+    --lc2: color-mix(in srgb, var(--orange-500) 20%, transparent);
     --fd: 'Cinzel Decorative', Georgia, serif;
     --fb: 'Space Grotesk', system-ui, sans-serif;
     --fp: 'Jim Nightshade', 'Brush Script MT', cursive;
     --gut: max(12px, calc((100% - 1240px)/2));
     color-scheme: dark
+}
+
+html[data-theme="light"] {
+    --bg: var(--neutral-1000);
+    --card: var(--neutral-1000);
+    --soft: var(--neutral-900);
+    --line: var(--neutral-800);
+    --tx: var(--neutral-100);
+    --tx2: var(--neutral-400);
+    --hd: var(--red-300);
+    --lk: var(--red-500);
+    --ac: var(--red-500);
+    --acx: var(--neutral-1000);
+    --ach: var(--red-300);
+    --achx: var(--neutral-1000);
+    --hbg: var(--neutral-1000);
+    --band: var(--neutral-100);
+    --ok: var(--green-300);
+    --fc: var(--neutral-0);
+    --gs: var(--red-300);
+    --glow: transparent;
+    --lc: var(--red-500);
+    --lc2: color-mix(in srgb, var(--red-500) 18%, transparent);
+    color-scheme: light
 }
 
 * {
@@ -476,7 +532,7 @@ td {
     position: sticky;
     top: 0;
     z-index: 40;
-    background: var(--card);
+    background: var(--hbg);
     box-shadow: 0 1px 0 var(--line)
 }
 
@@ -2349,7 +2405,7 @@ pre.pr {
 
 .cal button[data-s="2"] {
     background: var(--warn);
-    color: #151211
+    color: var(--neutral-100)
 }
 
 /* >=600 */
@@ -2952,15 +3008,13 @@ body {
 }
 
 /* tema v0.6: paleta de la guía de color (oscuro por defecto, claro con data-theme="light") */
-:root{--bg:#141414;--card:#241C1C;--soft:#000;--line:#3A3030;--bd:#8A8080;--tx:#FFF;--tx2:#D6CDCD;--hd:#FFF;--lk:#FE7F2D;--ac:#FE7F2D;--acx:#000;--ach:#FFF;--achx:#000;--wine:#830000;--winex:#FFF;--band:#000;--bandx:#FFF;--dng:#830000;--dngx:#FFF;--ok:#6FD9A0;--warn:#FE7F2D;--fc:#FFF;--gs:#FE7F2D;--glow:#2A1B19;--lc:#FE7F2D;--lc2:rgba(254,127,45,.2);color-scheme:dark}
-html[data-theme="light"]{--bg:#FFF;--card:#FFF;--soft:#F5F1F0;--line:#E5DFDE;--bd:#8A8080;--tx:#141414;--tx2:#5A5050;--hd:#830000;--lk:#BC0202;--ac:#BC0202;--acx:#FFF;--ach:#830000;--achx:#FFF;--wine:#830000;--winex:#FFF;--band:#141414;--bandx:#FFF;--dng:#830000;--dngx:#FFF;--ok:#0B6B3A;--warn:#FE7F2D;--fc:#000;--gs:#830000;--glow:transparent;--lc:#BC0202;--lc2:rgba(188,2,2,.18);color-scheme:light}
-footer,.band,#claims,.hero .dts{--fc:#FFF}
+footer,.band,#claims,.hero .dts{--fc:var(--neutral-1000)}
 h1,h2{color:var(--hd)}
 .logo{color:var(--hd)}
 .price,.mi,.mut a{color:var(--lk)}
 #mn p a{text-decoration:underline}
-#claims{background:#830000;color:#FFF}
-#envbar{color:#000}
+#claims{background:var(--red-300);color:var(--neutral-1000)}
+#envbar{color:var(--neutral-0)}
 .tag.new{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 .tag.ok{background:none}
 #mnu>li:hover>a,#mnu>li:hover>button,#mnu>li:focus-within>a,#mnu>li:focus-within>button{background:var(--ac);color:var(--acx)}
@@ -2984,9 +3038,9 @@ h1,h2{color:var(--hd)}
 @media (max-width:899px){.lg{--lh:24px}}
 @media (prefers-reduced-motion:reduce){.lg,.lgm{transition:none}}
 .sbox input{height:48px}
-/* separadores con el logo en círculo */
-.dot{display:block;flex:none;width:1.6em;height:1.6em;margin:0 .9em;border-radius:50%;background:none}
-#mnu>li+li::before{content:"";width:1.8em;height:1.8em;background:url(../img/dot.png) center/contain no-repeat;border-radius:50%;margin:0 4px;opacity:1;flex:none}
+/* separadores: bullet del color del texto */
+.dot{display:block;flex:none;width:.8em;height:.8em;margin:0 1.3em;border-radius:50%;background:currentColor}
+#mnu>li+li::before{content:"";width:.8em;height:.8em;background:currentColor;border-radius:50%;margin:0 6px;flex:none}
 /* menú de usuario */
 .um{position:relative}
 .umm{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:4px;box-shadow:0 14px 34px rgba(0,0,0,.28);padding:6px;z-index:70;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s;display:flex;flex-direction:column}

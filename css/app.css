@@ -49,9 +49,9 @@
     --glow: var(--neutral-250);
     --lc: var(--orange-500);        /* cargador */
     --lc2: color-mix(in srgb, var(--orange-500) 20%, transparent);
-    --fd: 'Cinzel Decorative', Georgia, serif;
+    --fd: 'Space Grotesk', system-ui, sans-serif;
     --fb: 'Space Grotesk', system-ui, sans-serif;
-    --fp: 'Jim Nightshade', 'Brush Script MT', cursive;
+    --fp: 'Space Grotesk', system-ui, sans-serif;
     --gut: max(12px, calc((100% - 1240px)/2));
     color-scheme: dark
 }
@@ -921,15 +921,57 @@ td {
 #mob {
     position: fixed;
     inset: 0;
-    background: var(--bg);
     z-index: 60;
-    display: none;
-    flex-direction: column;
-    overflow: auto
+    display: flex;
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s .35s
 }
 
 #mob.on {
-    display: flex
+    visibility: visible;
+    pointer-events: auto;
+    transition: visibility 0s
+}
+
+#mob .mbk {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--neutral-0) 38%, transparent);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    transition: opacity .35s
+}
+
+#mob.on .mbk {
+    opacity: 1
+}
+
+#mob .mp {
+    position: relative;
+    width: 90%;
+    max-width: 460px;
+    height: 100%;
+    overflow: auto;
+    background: var(--bg);
+    box-shadow: 8px 0 30px rgba(0, 0, 0, .35);
+    transform: translateX(-100%);
+    opacity: 0;
+    transition: transform .35s cubic-bezier(.4, .1, .2, 1), opacity .35s
+}
+
+#mob.on .mp {
+    transform: none;
+    opacity: 1
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #mob .mbk,
+    #mob .mp {
+        transition: none
+    }
 }
 
 #mob .mh {
@@ -2981,13 +3023,12 @@ body {
 
 /* cabecera v0.5 */
 #claims{height:34px;overflow:hidden;position:relative;font-size:14px;font-weight:500}
-#claims .trk{display:flex;width:max-content;height:100%;align-items:center;animation:mq 60s linear infinite;will-change:transform}
-#claims:hover .trk,#claims:focus-within .trk{animation-play-state:paused}
+#claims .trk{display:flex;width:max-content;height:100%;align-items:center;will-change:transform}
 #claims .hf{display:flex;align-items:center;flex:none}
 #claims .ci{white-space:nowrap}
 .dot{display:inline-block;flex:none;width:.8em;height:.8em;border-radius:50%;background:currentColor;margin:0 1.3em}
 @keyframes mq{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){#claims{overflow-x:auto}#claims .trk{animation:none}}
+#claims{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}#claims.dg{cursor:grabbing}
 .mainrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
 .mainrow .ml{display:flex;align-items:center}
 .mainrow .mr{display:flex;align-items:center;justify-content:flex-end;gap:2px}
@@ -3027,7 +3068,6 @@ h1,h2{color:var(--hd)}
 .hero .sl .ov{color:var(--tx)}
 .sbt .ico,.ib.th .ico{transition:transform .35s}
 .ib.th:hover .ico{transform:rotate(30deg)}
-@media (max-width:560px){.mainrow .mr .um{display:none}}
 
 /* logotipos (siempre en su rojo original) */
 .logo{display:grid;align-items:center;justify-items:center}
@@ -3055,3 +3095,17 @@ h1,h2{color:var(--hd)}
 
 /* cabecera fija: su hueco en la página lo reserva #topsp, así plegar/desplegar no mueve el contenido */
 #topsp{height:0;pointer-events:none}
+
+/* tipografía del menú móvil */
+#mob nav>a,#mob nav summary{font-family:'Bokor',var(--fb);font-weight:400;font-size:20px;letter-spacing:.14em;text-transform:uppercase}
+/* móvil: buscador en la parte inferior de la cabecera, sin tocar los iconos */
+.mainrow{position:relative}
+@media (max-width:899px){
+.mainrow .mr .ib.th{display:none}
+.mainrow .mr .um{display:block}
+.mainrow .sbox{display:block;position:absolute;left:0;right:0;top:100%;padding:8px 12px 10px;background:var(--hbg);border-bottom:1px solid var(--line);box-shadow:0 10px 18px rgba(0,0,0,.18);opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .25s,transform .25s,visibility 0s .25s;z-index:-1}
+.mainrow.ms .sbox{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .25s}
+.mainrow .sbox .si{left:24px;top:19px}
+.mainrow .sbox #sug{left:12px;right:12px;top:60px}
+}
+@media (prefers-reduced-motion:reduce){.mainrow .sbox{transition:none!important}}

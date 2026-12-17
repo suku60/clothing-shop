@@ -193,22 +193,23 @@ const EASE='cubic-bezier(.4,.1,.2,1)';
 function setCol(want){const t=$('#top');if(t.classList.contains('col')===want)return;
  const red=matchMedia('(prefers-reduced-motion:reduce)').matches,anim=!red&&mqD.matches,els=[$('#claims'),$('#mrow')],T=360;
  const lgM=t.querySelector('.mainrow .lg'),lgB=t.querySelector('.band .bl .lg'),rb=lgB?lgB.getBoundingClientRect():null,rm=lgM?lgM.getBoundingClientRect():null;
- const snap=els.map(e=>{const s=getComputedStyle(e);return{h:e.offsetHeight,pt:s.paddingTop,pb:s.paddingBottom}});
+ const cur=els.map(e=>{const s=getComputedStyle(e);return{h:e.offsetHeight,o:parseFloat(s.opacity),pt:s.paddingTop,pb:s.paddingBottom}});
  CGA.forEach(a=>a.cancel());CGA=[];t.classList.add('cg');clearTimeout(CGT);
  t.classList.toggle('col',want);
  if(anim){
-  const kf=(s,full)=>full?{maxHeight:s.h+'px',opacity:1,paddingTop:s.pt,paddingBottom:s.pb,visibility:'visible'}:{maxHeight:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px',visibility:'visible'};
-  els.forEach((e,i)=>{const s=want?snap[i]:{h:e.offsetHeight,pt:getComputedStyle(e).paddingTop,pb:getComputedStyle(e).paddingBottom};
-   CGA.push(e.animate(want?[kf(s,1),kf(s,0)]:[kf(s,0),kf(s,1)],{duration:T,easing:EASE}))});
+  els.forEach((e,i)=>{const s=getComputedStyle(e),c=cur[i],from={maxHeight:c.h+'px',opacity:c.o,paddingTop:c.pt,paddingBottom:c.pb,visibility:'visible'},
+   to=want?{maxHeight:'0px',opacity:0,paddingTop:'0px',paddingBottom:'0px',visibility:'visible'}:{maxHeight:e.offsetHeight+'px',opacity:1,paddingTop:s.paddingTop,paddingBottom:s.paddingBottom,visibility:'visible'};
+   CGA.push(e.animate([from,to],{duration:T,easing:EASE}))});
   const fly=(el,from)=>{if(!el||!from)return;const r=el.getBoundingClientRect();if(!r.width)return;
    CGA.push(el.animate([{transformOrigin:'0 0',transform:`translate(${from.left-r.left}px,${from.top-r.top}px) scale(${from.width/r.width})`},{transformOrigin:'0 0',transform:'none'}],{duration:T,easing:EASE}))};
   if(want)fly(lgB,rm);else fly(lgM,rb)}
  $$('.um.open').forEach(w=>setUM(w,false));
  if(want&&SO){SO=false;SOF=0;sAnim=false;const mr=$('#mrow');mr.classList.remove('so','sx','ms');const b=mr.querySelector('.sbt');if(b){b.dataset.a='expand';b.setAttribute('aria-label','Buscar');b.setAttribute('aria-expanded','false');b.innerHTML=ic('search')}const sg=$('#sug');if(sg)sg.innerHTML=''}
  CGT=setTimeout(()=>{t.classList.remove('cg');CGA=[];measureTop()},T+60)}
-function onScroll(){const y=scrollY;
+/* Histéresis: se pliega pasados COLY+24 px y se despliega al volver a COLY (plegado antes de COLY dejaría un hueco). Evita el parpadeo al hacer scroll cerca del umbral. */
+function onScroll(){const y=scrollY,isCol=$('#top').classList.contains('col');
  if(FORCE){if(y>yF+8||y<=COLY)FORCE=false;else if(y<yF)yF=y}
- setCol(mqD.matches&&y>COLY&&!FORCE);
+ setCol(mqD.matches&&!FORCE&&y>(isCol?COLY:COLY+24));
  $('#up').classList.toggle('on',y>600);lastY=y}
 function measureTop(){const t=$('#top');if(!t||t.classList.contains('col')||t.classList.contains('cg'))return;
  $('#topsp').style.height=t.offsetHeight+'px';COLY=mqD.matches?$('#claims').offsetHeight+$('#mrow').offsetHeight:1e9;onScroll()}

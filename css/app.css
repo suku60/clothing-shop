@@ -3104,7 +3104,8 @@ h1,h2{color:var(--hd)}
 @media (prefers-reduced-motion:reduce){.mainrow .sbox{transition:none!important}}
 
 /* menú: el fondo del hover solo rodea las letras */
-#mnu>li>a>span{padding:4px;transition:background .25s,color .25s}
+#mnu>li>a>span{display:inline-block;line-height:1.4;padding:4px 12px;border-radius:50%;transition:background .25s,color .25s}
+#mnu>li>a{padding:0 4px}
 #mnu>li:hover>a>span,#mnu>li:focus-within>a>span{background:var(--ac);color:var(--acx)}
 #mnu{align-self:stretch}#mnu>li{align-self:stretch}
 /* megamenú: ancho completo, sin radio, se despliega de arriba abajo */

@@ -183,7 +183,13 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if($('#modal').classList.contains('on'))closeModal();else if($('#drw').classList.contains('on'))drawer(false);else if($('#mob').classList.contains('on'))mobMenu(false);const s=$('#sug');if(s)s.innerHTML='';if(SO)searchToggle(false);$$('.um.open').forEach(w=>setUM(w,false))}});
 document.addEventListener('click',e=>{if(!e.target.closest('.sbox')){const s=$('#sug');if(s&&s.innerHTML)s.innerHTML=''}if(e.target.id==='modal')closeModal();if(e.target.id==='drw')drawer(false)});
 window.addEventListener('hashchange',()=>withLoader(()=>{closeAll();render();const r=route();if(!['cookies','plazos-de-entrega','metodos-de-pago'].includes(r.n))window.scrollTo({top:0,behavior:'instant'})}));
-let lastY=0;window.addEventListener('scroll',()=>{const y=scrollY;$('#top').classList.toggle('col',y>90);$('#up').classList.toggle('on',y>600);lastY=y},{passive:true});
+/* Cabecera fija con plegado. #topsp reserva siempre la altura completa, así que cambiar la clase «col»
+   nunca modifica la altura de la página (antes provocaba un bucle: plegar → el scroll se reajustaba → desplegar). */
+let COLY=1e9,lastY=0;const mqD=matchMedia('(min-width:900px)');
+function onScroll(){const y=scrollY,t=$('#top'),want=y>COLY;if(t.classList.contains('col')!==want){t.classList.toggle('col',want);$$('.um.open').forEach(w=>setUM(w,false))}$('#up').classList.toggle('on',y>600);lastY=y}
+function measureTop(){const t=$('#top');if(!t||t.classList.contains('col'))return;$('#topsp').style.height=t.offsetHeight+'px';COLY=mqD.matches?$('#claims').offsetHeight+$('#mrow').offsetHeight:1e9;onScroll()}
+window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',measureTop);
+if(window.ResizeObserver)new ResizeObserver(measureTop).observe($('#top'));
 /* arrastre con ratón en carruseles */
 (()=>{let d=null,moved=false;document.addEventListener('mousedown',e=>{const h=e.target.closest('[data-drag]');if(!h||e.target.closest('input,select,button'))return;d={h,x:e.pageX,l:h.scrollLeft};moved=false;h.style.scrollSnapType='none'});
  document.addEventListener('mousemove',e=>{if(!d)return;const dx=e.pageX-d.x;if(Math.abs(dx)>4)moved=true;d.h.scrollLeft=d.l-dx});

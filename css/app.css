@@ -3120,3 +3120,6 @@ h1,h2{color:var(--hd)}
 .band .bl,.band .br{opacity:0;transition:none}
 #top.col .band .bl,#top.col .band .br{opacity:1;visibility:visible;transition:opacity .2s .2s}
 }
+
+/* logos: blancos sobre fondo negro (tema oscuro), rojos en el claro */
+html:not([data-theme="light"]) .lg,html:not([data-theme="light"]) .lgm{filter:brightness(0) invert(1)}

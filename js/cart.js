@@ -15,7 +15,7 @@ const unid=n=>n+(n===1?' unidad':' unidades'),prods=n=>n+(n===1?' producto':' pr
 const cartEvt=(name,pid,q)=>{try{document.dispatchEvent(new CustomEvent(name,{detail:{id:pid,quantity:q}}))}catch(e){}};
 function lockUI(){document.body.classList.toggle('lock',DRW.open||AN.open||HOT.open)}
 function dLine(l){const p=l.p,sz=l.i.sz,max=p.t==='s'?99:stockOf(p,sz),nm=esc(p.n),hex=colHex(p.col[0]);
- const k=esc(p.id+'|'+sz),bk=DRW.back===p.id+'|'+sz;return`<div class="dr${bk?' bk':''}" data-k="${k}"${bk?` style="--fx:${(DRW.side||-1)*100}%"`:''}><button class="bn" data-a="dcrm" data-id="${l.ix}" tabindex="-1" aria-label="Eliminar ${nm} de la cesta"><i>${ic('trash',24)}</i></button><div class="dl${DRW.ld===l.ix?' ld':''}" data-ix="${l.ix}"><a class="tile" href="#producto-${p.id}" data-a="cartclose" tabindex="-1" aria-hidden="true" draggable="false">${art(p,hex)}</a><div class="di"><a class="dn" href="#producto-${p.id}" data-a="cartclose" draggable="false">${nm}</a><span class="mut">${esc(fmtSz(p,sz))} · ${eur(l.pr)}</span>${p.pickup?'<span class="warnbox">Solo recogida en tienda</span>':''}<div class="row nw dq"><span class="qty"><button data-a="dq" data-id="${l.ix}" data-d="-1" ${l.i.q<=1?'disabled':''} aria-label="Quitar una unidad de ${nm}">–</button><b aria-live="polite">${l.i.q}</b><button data-a="dq" data-id="${l.ix}" data-d="1" ${l.i.q>=max?'disabled':''} aria-label="Añadir una unidad de ${nm}">+</button></span><button class="lnk" data-a="dcrm" data-id="${l.ix}" aria-label="Eliminar ${nm} de la cesta">Eliminar</button></div></div><b class="price dt">${eur(l.pr*l.i.q)}</b><span class="spn" aria-hidden="true"></span></div></div>`}
+ const k=esc(p.id+'|'+sz),bk=DRW.back===p.id+'|'+sz;return`<div class="dr${bk?' bk':''}" data-k="${k}"${bk?` style="--fx:${(DRW.side||-1)*100}%"`:''}><button class="bn" data-a="dcrm" data-id="${l.ix}" tabindex="-1" aria-label="Eliminar ${nm} de la cesta"><i>${ic('trash',24)}</i></button><div class="dl${DRW.ld===l.ix?' ld':''}" data-ix="${l.ix}"><a class="tile" href="#producto-${p.id}" data-a="cartclose" tabindex="-1" aria-hidden="true" draggable="false">${art(p,hex)}</a><div class="di"><div class="dnr"><a class="dn" href="#producto-${p.id}" data-a="cartclose" draggable="false">${nm}</a><button type="button" class="inf" data-tip="${nm}" aria-label="Nombre completo: ${nm}">i</button></div><span class="mut">${esc(fmtSz(p,sz))} · ${eur(l.pr)}</span>${p.pickup?'<span class="warnbox">Solo recogida en tienda</span>':''}<div class="row nw dq"><span class="qty"><button data-a="dq" data-id="${l.ix}" data-d="-1" ${l.i.q<=1?'disabled':''} aria-label="Quitar una unidad de ${nm}">–</button><b aria-live="polite">${l.i.q}</b><button data-a="dq" data-id="${l.ix}" data-d="1" ${l.i.q>=max?'disabled':''} aria-label="Añadir una unidad de ${nm}">+</button></span><button class="lnk" data-a="dcrm" data-id="${l.ix}" aria-label="Eliminar ${nm} de la cesta">Eliminar</button></div></div><b class="price dt">${eur(l.pr*l.i.q)}</b><span class="spn" aria-hidden="true"></span></div></div>`}
 function dUndoOne(u){const it=u.items[0].it,p=PM[it.id]||{n:'el producto'};return`<div class="und hole${DRW.fx==='del'?' fx':''}" data-k="${esc(it.id+'|'+it.sz)}" role="status"${DRW.hole?` style="height:${DRW.hole}px"`:''}><span>Has quitado <b>${esc(p.n)}</b> (${esc(fmtSz(p,it.sz))}) de la cesta.</span><button class="btn sm" data-a="dundo">Deshacer</button></div>`}
 function drwHTML(){const t=cartTotals(),u=undoOK(),head=`<div class="hd"><button class="xb cl" data-a="cartclose" aria-label="Cerrar la cesta">${ic('x',22)}</button><h2 id="drwt">Tu cesta${t.n?` <small>(${prods(t.n)})</small>`:''}</h2><span class="hi" aria-hidden="true">${ic('bag',32)}</span></div>`;
  let body='';
@@ -150,3 +150,30 @@ document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest
  const w=r.parentNode;if(Math.abs(w._x||0)>.5){e.preventDefault();e.stopPropagation();swClose(w)}},true);
 document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('#drw .dl'))e.preventDefault()},true);
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('bd')&&t.closest('#drw')&&!SW.g)swCloseOpen()},true);
+
+/* tooltip del nombre: mantener pulsado (táctil) o pasar/enfocar (ratón/teclado) */
+(function(){let tip=null,tm=0;
+ const hide=()=>{clearTimeout(tm);if(tip){tip.remove();tip=null}};
+ const show=b=>{hide();tip=document.createElement('div');tip.className='nmtip';tip.setAttribute('role','tooltip');tip.textContent=b.dataset.tip;document.body.appendChild(tip);
+  const r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let l=Math.min(innerWidth-w-8,Math.max(8,r.left+r.width/2-w/2)),tp=r.top-h-8;if(tp<8)tp=r.bottom+8;tip.style.left=l+'px';tip.style.top=tp+'px';requestAnimationFrame(()=>tip&&tip.classList.add('on'))};
+ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.inf');if(!b){hide();return}e.stopPropagation();clearTimeout(tm);tm=setTimeout(()=>show(b),e.pointerType==='mouse'?0:260)},true);
+ ['pointerup','pointercancel','pointerleave'].forEach(n=>document.addEventListener(n,e=>{if(tip||tm)if(e.target.closest&&e.target.closest('.inf')||n!=='pointerleave')setTimeout(hide,n==='pointerup'?1200:0)},true));
+ document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('.inf');if(b&&matchMedia('(hover:hover)').matches)show(b)});
+ document.addEventListener('mouseout',e=>{if(e.target.closest&&e.target.closest('.inf'))hide()});
+ document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('inf'))show(e.target)});
+ document.addEventListener('focusout',hide);document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.inf'))e.preventDefault()});
+})();
+/* 10 arrastrar el fondo para cerrar la cesta */
+(function(){let g=null;
+ document.addEventListener('pointerdown',e=>{const v=e.target.closest&&e.target.closest('#drw .vl');if(!v||!DRW.open)return;const p=$('#drw .pn');g={p,x0:e.clientX,id:e.pointerId,on:false,h:[[e.timeStamp,0]],W:p.offsetWidth}});
+ document.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x0;if(!g.on){if(Math.abs(dx)<8)return;if(dx>0){g=null;return}g.on=true;g.p.style.transition='none'}
+  const x=Math.min(0,dx);g.p.style.transform=`translateX(${x}px)`;g.p.style.opacity=String(1-Math.min(.5,-x/g.W*.5));const vl=$('#drw .vl');if(vl)vl.style.opacity=String(1+x/g.W);g.h.push([e.timeStamp,x]);while(g.h.length>2&&e.timeStamp-g.h[0][0]>90)g.h.shift()});
+ function end(e){if(!g||e.pointerId!==g.id)return;const o=g;g=null;if(!o.on)return;o.sup=true;window.__vlSup=true;setTimeout(()=>window.__vlSup=false,80);
+  const x=parseFloat((o.p.style.transform.match(/-?[\d.]+/)||[0])[0]),f=o.h[0],l=o.h[o.h.length-1],v=l[0]>f[0]?(l[1]-f[1])/(l[0]-f[0]):0;
+  const close=e.type==='pointerup'&&(-x>o.W*.35||v<-.4);const vl=$('#drw .vl');
+  o.p.style.transition='transform .3s cubic-bezier(.2,.9,.25,1),opacity .3s';if(vl)vl.style.transition='opacity .3s';
+  if(close){drawer(false);setTimeout(()=>{o.p.style.cssText='';vl&&(vl.style.cssText='')},350)}
+  else{o.p.style.transform='';o.p.style.opacity='';if(vl)vl.style.opacity='';setTimeout(()=>{o.p.style.transition='';vl&&(vl.style.transition='')},320)}}
+ document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+ document.addEventListener('click',e=>{if(window.__vlSup&&e.target.closest&&e.target.closest('#drw .vl')){e.preventDefault();e.stopPropagation()}},true);
+})();

@@ -252,3 +252,15 @@ function init(){loadState();applyOverrides();
  setTimeout(hideLoader,back?0:LDR_MIN);setTimeout(hideLoader,8000);
  setInterval(()=>{const n=stockCron();if(n&&route().n!=='pago'){backNotice()}},60000)}
 window.addEventListener('DOMContentLoaded',init);
+
+/* selector Mujer/Hombre: también se cambia arrastrando */
+(function(){let g=null;
+ document.addEventListener('pointerdown',e=>{const s=e.target.closest&&e.target.closest('.seg.slide');if(!s)return;g={s,x:e.clientX,id:e.pointerId,on:false,v:s.dataset.v}},{passive:true});
+ document.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x;if(!g.on){if(Math.abs(dx)<10)return;g.on=true;g.s.classList.add('drg');try{g.s.setPointerCapture(e.pointerId)}catch(_){}}
+  const r=g.s.getBoundingClientRect(),h=r.width/2,base=g.v==='hombre'?h:0;let x=Math.max(0,Math.min(h,base+dx));g.s.style.setProperty('--sx',x+'px')});
+ function end(e){if(!g||e.pointerId!==g.id)return;const o=g;g=null;if(!o.on)return;const s=o.s;s.classList.remove('drg');
+  const x=parseFloat(s.style.getPropertyValue('--sx'))||0,h=s.getBoundingClientRect().width/2,v=x>h/2?'hombre':'mujer';s.style.removeProperty('--sx');
+  if(e.type==='pointerup'&&v!==o.v){const b=s.querySelector(`[data-id="${v}"]`);b&&b.click()}window.__segSup=true;setTimeout(()=>window.__segSup=false,80)}
+ document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+ document.addEventListener('click',e=>{if(window.__segSup&&e.target.closest&&e.target.closest('.seg.slide')){e.preventDefault();e.stopPropagation()}},true);
+})();

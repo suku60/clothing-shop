@@ -10,15 +10,28 @@ function setMeta(){const r=route();let t=TITLES[r.n]||(S.cfg.pagina[r.n]&&S.cfg.
 
 /* ---------- cargador a pantalla completa (cambio de tema y de página) ---------- */
 const mqD=matchMedia('(min-width:900px)');
-const LDR_MIN=500;let ldrN=0;
+const LDR_MIN=420;let ldrN=0;
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),frames=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
-async function withLoader(fn,min){const l=$('#loader');if(!l)return fn();const t0=performance.now();ldrN++;l.classList.remove('off');
- await wait(200);try{await fn()}catch(e){console.error(e)}
+async function withLoader(fn,min){const l=$('#loader');if(!l||matchMedia('(prefers-reduced-motion: reduce)').matches){try{await fn()}catch(e){console.error(e)}return}const t0=performance.now();ldrN++;l.classList.remove('off');
+ await wait(180);try{await fn()}catch(e){console.error(e)}
  try{if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,wait(2500)])}catch(e){}
  await frames();const w=(min||LDR_MIN)-(performance.now()-t0);if(w>0)await wait(w);
  if(--ldrN<=0){ldrN=0;l.classList.add('off')}}
-function setTheme(t){withLoader(()=>{document.documentElement.dataset.theme=t;try{localStorage.setItem('clothshop.theme',t)}catch(e){}
- const m=$('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#FFFFFF':'#141414');chrome()})}
+/* Cambio de tema (v1.5): sin loader. Revelado circular desde el botón con View Transitions;
+   mientras dura, se congelan todas las transiciones CSS para que nada cambie de color a destiempo.
+   Sin soporte o con movimiento reducido: cambio instantáneo y limpio. */
+let THX=null;
+function applyTheme(t){const r=document.documentElement;r.dataset.theme=t;try{localStorage.setItem('clothshop.theme',t)}catch(e){}
+ const m=$('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#FFFFFF':'#141414');chrome()}
+function setTheme(t,src){const r=document.documentElement;if(r.dataset.theme===t)return;
+ if(THX){try{THX.skipTransition()}catch(e){}}
+ r.classList.add('thx');const done=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!THX)r.classList.remove('thx','vt-theme')}));
+ if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){applyTheme(t);done();return}
+ let x=innerWidth/2,y=innerHeight/2;if(src&&src.getBoundingClientRect){const b=src.getBoundingClientRect();if(b.width&&b.bottom>0&&b.top<innerHeight){x=b.left+b.width/2;y=b.top+b.height/2}}
+ const R=Math.ceil(Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)));r.classList.add('vt-theme');
+ const vt=document.startViewTransition(()=>applyTheme(t));THX=vt;
+ vt.ready.then(()=>r.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:600,easing:'cubic-bezier(.65,0,.35,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+ vt.finished.catch(()=>{}).finally(()=>{if(THX===vt)THX=null;done()})}
 /* ---------- buscador desplegable con animación ---------- */
 let sAnim=false;
 function setUM(w,o){w.classList.toggle('open',o);const b=w.querySelector('.us');if(b)b.setAttribute('aria-expanded',o)}
@@ -89,7 +102,7 @@ function act(a,id,el,e){
  case'sclose':searchToggle(false);break;
  case'umenu':{const w=el.closest('.um'),o=!w.classList.contains('open');$$('.um.open').forEach(x=>x!==w&&setUM(x,false));setUM(w,o);break}
  case'umlog':AC.tab=id;break;
- case'tmode':setTheme(document.documentElement.dataset.theme==='light'?'dark':'light');break
+ case'tmode':setTheme(document.documentElement.dataset.theme==='light'?'dark':'light',el);break
  case'noticeok':{const a=S.alerts.find(x=>x.id===id);if(a)a.visto=1;save();backNotice();break}
  /* catálogo */
  case'fav':{const d=D(),i=d.fav.indexOf(id);if(i>=0)d.fav.splice(i,1);else d.fav.push(id);save();toast(i>=0?'Quitada de favoritos':'Guardada en favoritos');render(1);break}

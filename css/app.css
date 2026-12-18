@@ -3373,3 +3373,56 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 /* 16 novedades/destacados: 1,25 tarjetas */
 .rail .hs>*{flex:0 0 calc((100% - 12px)/1.25)}
 }
+/* ===================== v1.5 · sistema de movimiento =====================
+   Pautas completas en el doc del proyecto «pautas-animaciones-y-funcionalidades». */
+:root{
+--ease-out:cubic-bezier(.2,.8,.2,1);   /* entradas: decelera */
+--ease-in:cubic-bezier(.4,0,1,1);      /* salidas: acelera */
+--ease-io:cubic-bezier(.65,0,.35,1);   /* cambios de lugar / bucles */
+--ease-spring:cubic-bezier(.3,1.4,.5,1);/* pequeños rebotes (iconos) */
+--d1:120ms;--d2:200ms;--d3:320ms;--d4:480ms}
+/* Cambio de tema: nada transiciona por su cuenta durante el revelado */
+html.thx *,html.thx *::before,html.thx *::after{transition:none!important}
+.vt-theme::view-transition-old(root),.vt-theme::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.vt-theme::view-transition-old(root){z-index:1}
+.vt-theme::view-transition-new(root){z-index:2}
+/* Loader: solo transform/opacity (antes box-shadow y background, que repintan cada fotograma) */
+#loader{transition:opacity var(--d2) var(--ease-out)}
+#loader.off{transition:opacity 240ms var(--ease-in),visibility 0s 240ms}
+.loader{position:relative;width:12px;height:12px;aspect-ratio:auto;border-radius:50%;background:var(--lc);box-shadow:none;animation:ldp 900ms var(--ease-io) infinite}
+.loader::before,.loader::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--lc2);animation:ldp 900ms var(--ease-io) infinite}
+.loader::before{translate:-22px 0;animation-delay:-150ms}
+.loader::after{translate:22px 0;animation-delay:150ms}
+@keyframes ldp{0%,100%{transform:scale(.55);opacity:.35}50%{transform:scale(1);opacity:1}}
+/* Paneles laterales: entrada que decelera (380 ms), salida más corta que acelera (240 ms); sin fundido del panel */
+#mob{transition:visibility 0s 240ms}
+#mob.on{transition:visibility 0s}
+#mob .mp{opacity:1;transition:transform 240ms var(--ease-in)}
+#mob.on .mp{transition:transform 380ms var(--ease-out)}
+#mob .mbk{transition:opacity 240ms var(--ease-in)}
+#mob.on .mbk{transition:opacity 320ms var(--ease-out)}
+#drw .pn{opacity:1;transition:transform 240ms var(--ease-in)}
+#drw.in .pn{transition:transform 380ms var(--ease-out)}
+#drw .vl{transition:opacity 240ms var(--ease-in)}
+#drw.in .vl{transition:opacity 320ms var(--ease-out)}
+#mob .mp,#drw .pn,#drw .bd{overscroll-behavior:contain}
+/* Bloqueo de scroll también en iOS (html y body) */
+html:has(body.lock){overflow:hidden}
+body.lock{overscroll-behavior:none}
+/* Táctil: respuesta inmediata al pulsar, sin destello gris ni hover pegado */
+html{-webkit-tap-highlight-color:transparent}
+.btn{transition:background var(--d1),color var(--d1),border-color var(--d1),scale var(--d1) var(--ease-out)}
+.btn:active:not(:disabled){scale:.97}
+.ib,.xb{transition:background var(--d1),scale var(--d1) var(--ease-out)}
+.ib:active,.xb:active{scale:.92}
+.ib.th:hover .ico{transform:none}
+@media (hover:hover){.ib.th:hover .ico{transform:rotate(30deg)}}
+.ib.th .ico{transition:transform var(--d3) var(--ease-spring)}
+/* Área táctil mínima de los puntos del hero (14 px visibles → 34 px de toque) */
+.hero .dts button::before{content:"";position:absolute;inset:-10px -4px}
+/* Movimiento reducido: todo instantáneo, bucles parados (WCAG 2.3.3 / 2.2.2) */
+@media (prefers-reduced-motion:reduce){
+*,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+.loader,.loader::before,.loader::after{transform:none;opacity:1}
+}
+.form input[type=checkbox],.form input[type=radio]{width:20px;height:20px;accent-color:var(--ac);flex:none}

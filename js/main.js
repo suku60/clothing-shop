@@ -22,7 +22,7 @@ function setTheme(t){withLoader(()=>{document.documentElement.dataset.theme=t;tr
 /* ---------- buscador desplegable con animación ---------- */
 let sAnim=false;
 function setUM(w,o){w.classList.toggle('open',o);const b=w.querySelector('.us');if(b)b.setAttribute('aria-expanded',o)}
-document.addEventListener('click',e=>{if(!e.target.closest('.um')||e.target.closest('.umm a,.umm button[data-a="logout"],.umm button[data-a="tmode"]'))$$('.um.open').forEach(w=>setUM(w,false))});
+document.addEventListener('click',e=>{if(!e.target.closest('.um')||e.target.closest('.umm a,.umm button[data-a="logout"],.umm button[data-a="tmode"],.umm button[data-a="devtools"]'))$$('.um.open').forEach(w=>setUM(w,false))});
 function searchToggle(open){const mr=$('#mrow');if(!mr||sAnim||open===SO)return;
   const logo=mr.querySelector('.logo'),sb=mr.querySelector('.sbox'),btn=mr.querySelector('.sbt');if(!logo||!sb)return;
  const btnSet0=()=>{if(!btn)return;btn.dataset.a=SO?'sclose':'expand';btn.setAttribute('aria-label',SO?'Cerrar buscador':'Buscar');btn.setAttribute('aria-expanded',SO);btn.innerHTML=ic(SO?'x':'search')};
@@ -52,7 +52,8 @@ function qtyOf(el){return el.closest('.qty').querySelector('input')}
 function rerenderCart(){chrome();if($('#drw').classList.contains('on'))drawer(true);const n=route().n;if(n==='cesta'||n==='pago')render(1)}
 function addFromCard(btn){const art_=btn.closest('.pc'),id=btn.dataset.id,p=PM[id];let sz=btn.dataset.sz||'';const sel=art_.querySelector('[data-r="sz"]');if(sel)sz=sel.value;
  if(!sz){toast('Elige una talla');if(sel){sel.focus();sel.style.outline='3px solid var(--dng)'}return}
- const q=parseInt((art_.querySelector('[data-r="q"]')||{}).value,10)||1;if(cartAdd(id,sz,q)){chrome();toast('Añadido a la cesta: '+p.n);live('Añadido a la cesta')}}
+ const q=parseInt((art_.querySelector('[data-r="q"]')||{}).value,10)||1;if(onCartPage()){if(cartAdd(id,sz,q)){chrome();toast('Añadido a la cesta: '+p.n)}return}
+ withDots(btn,()=>{if(!cartAdd(id,sz,q))return false;chrome();showAdded(id,sz,q);return true})}
 function alertFor(pid,email,sizes){const p=PM[pid];let n=0;sizes.forEach(s=>{if(addAlert(pid,s,email))n++});if(n){toast('Te avisaremos cuando vuelva');return true}toast('Escribe un correo válido');return false}
 function outSizes(p){const o=p.sizes.filter(s=>stockOf(p,s)<=0);return o.length?o:p.sizes}
 function act(a,id,el,e){
@@ -78,6 +79,9 @@ function act(a,id,el,e){
  /* cabecera y menús */
  case'claimfull':{const b=$('#claimfull');b.textContent=vars(S.cfg.claims[+id]);b.style.display=b.style.display==='block'?'none':'block';break}
  case'cartopen':drawer(true);break;case'cartclose':drawer(false);break;
+ case'dq':dqty(+id,+el.dataset.d);break;case'dcrm':dremove(+id);break;case'dundo':undoCart();rerenderCart();break;case'dclr':DRW.conf=true;drwRender();{const b=$('#drw .conf button');b&&b.focus()}break;case'dclrno':DRW.conf=false;drwRender();break;case'dclry':dclear();break;
+ case'addclose':closeAdded();break;case'addview':closeAdded(1);setTimeout(()=>drawer(true),200);break;
+ case'devtools':{const on=localStorage.getItem('clothshop.devtools')!=='1';try{localStorage.setItem('clothshop.devtools',on?'1':'0')}catch(e){}chrome();measureTop();live('Herramientas de desarrollador '+(on?'activadas':'desactivadas'));break}
  case'mobopen':mobMenu(true);break;case'mobclose':mobMenu(false);break;case'mobsearch':mobMenu(true,true);break;
  case'sugclose':{SO=false;SOF=0;const s=$('#sug');if(s)s.innerHTML='';mobMenu(false);break}
  case'sugall':{SO=false;SOF=0;F.q=($('#q')||{}).value||'';F.key='';mobMenu(false);const s=$('#sug');if(s)s.innerHTML='';nav('buscar');break}
@@ -107,8 +111,8 @@ function act(a,id,el,e){
  /* ficha */
  case'psz':PS.sz=id;render(1);break;
  case'pqm':case'pqp':{PS.qty=Math.max(1,PS.qty+(a==='pqp'?1:-1));const i=$('#pq');if(i)i.value=PS.qty;break}
- case'padd':{const p=PM[id];const sz=PS.sz||(p.sizes.length===1?p.sizes[0]:'');if(!sz){toast('Elige una talla');const g=$('.sz');if(g){g.scrollIntoView({block:'center'});g.querySelector('button').focus()}break}if(cartAdd(id,sz,PS.qty)){chrome();toast('Añadido a la cesta');drawer(true)}break}
- case'cadd2':if(cartAdd(id,el.dataset.sz,1)){chrome();toast('Añadido a la cesta');drawer(true)}break;
+ case'padd':{const p=PM[id];const sz=PS.sz||(p.sizes.length===1?p.sizes[0]:'');if(!sz){toast('Elige una talla');const g=$('.sz');if(g){g.scrollIntoView({block:'center'});g.querySelector('button').focus()}break}if(onCartPage()){if(cartAdd(id,sz,PS.qty)){chrome();toast('Añadido a la cesta')}break}withDots(el,()=>{if(!cartAdd(id,sz,PS.qty))return false;chrome();showAdded(id,sz,PS.qty);return true});break}
+ case'cadd2':withDots(el,()=>{if(!cartAdd(id,el.dataset.sz,1))return false;chrome();showAdded(id,el.dataset.sz,1);return true});break;
  case'fbsz':{const l=$('#fbl');if(l)l.classList.toggle('on');break}
  case'fbpick':PS.sz=id;render(1);break;
  case'alertp':{const p=PM[route().a];const m=loggedIn()?me().email:(($('#am')||{}).value||'').trim();if(!/^\S+@\S+\.\S+$/.test(m)){toast('Escribe un correo válido');const i=$('#am');if(i)i.focus();break}alertFor(p.id,m,PS.sz&&stockOf(p,PS.sz)<=0?[PS.sz]:outSizes(p));render(1);break}
@@ -182,8 +186,8 @@ document.addEventListener('change',e=>{const el=e.target,i=el.dataset.i;
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.fk)return;const k=d.dataset.fk,a=(x,v)=>{const i=x.indexOf(v);if(i<0)x.push(v)},r=(x,v)=>{const i=x.indexOf(v);if(i>=0)x.splice(i,1)};if(d.open){a(F.open,k);r(F.shut,k)}else{r(F.open,k);a(F.shut,k)}},true);
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&(e.target.id==='q'||e.target.id==='mq')){e.preventDefault();F.q=e.target.value;F.key='';closeAll();const s=$('#sug');if(s)s.innerHTML='';nav('buscar')}
- if(e.key==='Escape'){if($('#modal').classList.contains('on'))closeModal();else if($('#drw').classList.contains('on'))drawer(false);else if($('#mob').classList.contains('on'))mobMenu(false);const s=$('#sug');if(s)s.innerHTML='';if(SO)searchToggle(false);$$('.um.open').forEach(w=>setUM(w,false))}});
-document.addEventListener('click',e=>{if(!e.target.closest('.sbox')){const s=$('#sug');if(s&&s.innerHTML)s.innerHTML=''}if(e.target.id==='modal')closeModal();if(e.target.id==='drw')drawer(false)});
+ if(e.key==='Escape'){if($('#modal').classList.contains('on'))closeModal();else if(AN.open)closeAdded();else if(DRW.open)drawer(false);else if($('#mob').classList.contains('on'))mobMenu(false);const s=$('#sug');if(s)s.innerHTML='';if(SO)searchToggle(false);$$('.um.open').forEach(w=>setUM(w,false))}});
+document.addEventListener('click',e=>{if(!e.target.closest('.sbox')){const s=$('#sug');if(s&&s.innerHTML)s.innerHTML=''}if(e.target.id==='modal')closeModal();});
 window.addEventListener('hashchange',()=>withLoader(()=>{closeAll();render();const r=route();if(!['cookies','plazos-de-entrega','metodos-de-pago'].includes(r.n))window.scrollTo({top:0,behavior:'instant'})}));
 /* Cabecera fija con plegado. #topsp reserva siempre la altura completa, así que cambiar la clase «col»
    nunca modifica la altura de la página (antes provocaba un bucle: plegar → el scroll se reajustaba → desplegar). */

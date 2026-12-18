@@ -79,7 +79,7 @@ function act(a,id,el,e){
  /* cabecera y menús */
  case'claimfull':{const b=$('#claimfull');b.textContent=vars(S.cfg.claims[+id]);b.style.display=b.style.display==='block'?'none':'block';break}
  case'cartopen':drawer(true);break;case'cartclose':drawer(false);break;
- case'dq':dqty(+id,+el.dataset.d);break;case'dcrm':dremove(+id);break;case'dundo':undoCart();rerenderCart();break;case'dclr':DRW.conf=true;drwRender();{const b=$('#drw .conf button');b&&b.focus()}break;case'dclrno':DRW.conf=false;drwRender();break;case'dclry':dclear();break;
+ case'dq':dqty(+id,+el.dataset.d);break;case'dcrm':dremove(+id);break;case'dundo':dUndo();break;case'dclr':DRW.conf=true;drwRender();{const b=$('#drw .conf button');b&&b.focus()}break;case'dclrno':DRW.conf=false;drwRender();break;case'dclry':dclear();break;
  case'addclose':closeAdded();break;case'addview':closeAdded(1);setTimeout(()=>drawer(true),200);break;
  case'devtools':{const on=localStorage.getItem('clothshop.devtools')!=='1';try{localStorage.setItem('clothshop.devtools',on?'1':'0')}catch(e){}chrome();measureTop();live('Herramientas de desarrollador '+(on?'activadas':'desactivadas'));break}
  case'mobopen':mobMenu(true);break;case'mobclose':mobMenu(false);break;case'mobsearch':mobMenu(true,true);break;

@@ -3324,3 +3324,22 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .dr .bn i{transition:transform .2s ease}
 .dr .bn.go i{transform:scale(1.35)}
 .und.hole{margin:0;box-sizing:border-box;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 14px;display:flex;align-items:center;justify-content:space-between;overflow:hidden}
+/* ===== v1.3 deslizar para eliminar ===== */
+#drw .dr{position:relative;overflow:hidden;contain:paint}
+#drw .dr .bn{position:absolute;top:0;bottom:0;display:block;width:0;padding:0;margin:0;border:0;overflow:hidden;background:rgb(214 48 49/var(--p,0));transition:background-color .18s;pointer-events:none;cursor:pointer}
+#drw .dr .bn.go{background:#C1272D}
+#drw .dr.opn:not(.drg) .bn{pointer-events:auto}
+#drw .dr .bn i{position:absolute;top:50%;width:28px;height:28px;margin-top:-14px;display:grid;place-items:center;color:#fff;opacity:var(--p,0)}
+#drw .dr .bn i svg{transition:transform .28s cubic-bezier(.3,1.7,.5,1)}
+#drw .dr .bn.go i svg{transform:scale(1.25)}
+#drw .dr .dl{background:var(--bg);touch-action:pan-y;will-change:transform;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:none}
+#drw .dr .dl a,#drw .dr .dl img,#drw .dr .dl svg{-webkit-user-drag:none}
+/* hueco de deshacer: nace del rojo de la fila borrada */
+#drw .und.hole.fx{animation:holeBg .5s ease-out both}
+#drw .und.hole.fx>*{animation:holeIn .35s .12s ease-out both}
+@keyframes holeBg{from{background:#C1272D}}
+@keyframes holeIn{from{opacity:0;transform:translateY(6px)}}
+/* al deshacer, la fila vuelve desde el lado por el que salió */
+#drw .dr.bk .dl{animation:rowBack .5s cubic-bezier(.2,.9,.25,1) both}
+@keyframes rowBack{from{transform:translateX(var(--fx,-100%))}}
+@media (prefers-reduced-motion:reduce){#drw .und.hole.fx,#drw .und.hole.fx>*,#drw .dr.bk .dl{animation:none}}

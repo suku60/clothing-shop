@@ -3145,3 +3145,18 @@ html{overflow-x:clip}
 @media (max-width:899px){.hero .sl.i4{height:min(620px,calc(100svh - 200px));min-height:520px}}
 .sec[data-sec="slider"]{margin-top:-16px}
 @media (max-width:899px){.hero .sl.i4{background-size:auto 74%;background-position:80% 0}}
+
+/* hero v0.6: fondo estático + ilustración a la derecha */
+.hero .sl.i4{position:relative;overflow:hidden;background-position:center;background-size:cover}
+.hero .sl.i4 .tx{position:relative;z-index:1}
+.hero .sl.i4 .hc{position:absolute;right:max(var(--gut),4vw);bottom:0;height:94%;width:auto;max-width:48%;object-fit:contain;object-position:bottom right;pointer-events:none;filter:drop-shadow(0 0 40px rgba(104,30,39,.45))}
+@media (max-width:899px){
+.hero .sl.i4{background-size:cover;background-position:center}
+.hero .sl.i4::before{z-index:0}
+.hero .sl.i4 .hc{right:-6%;height:62%;max-width:80%}
+.hero .sl.i4 .tx{z-index:1}
+}
+@media (max-width:899px){
+.hero .sl.i4{height:min(700px,calc(100svh - 160px));min-height:600px}
+.hero .sl.i4 .hc{top:12px;bottom:auto;right:50%;transform:translateX(50%);height:48%;max-width:92%}
+}

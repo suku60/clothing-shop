@@ -3426,3 +3426,11 @@ html{-webkit-tap-highlight-color:transparent}
 .loader,.loader::before,.loader::after{transform:none;opacity:1}
 }
 .form input[type=checkbox],.form input[type=radio]{width:20px;height:20px;accent-color:var(--ac);flex:none}
+/* ===== v1.6 cesta a la derecha (espejo) ===== */
+#drw{justify-content:flex-end}
+#drw .pn{transform:translateX(100%);box-shadow:-8px 0 30px rgba(0,0,0,.35);padding-left:0;padding-right:env(safe-area-inset-right)}
+#drw.in .pn{transform:none}
+#drw .hd{padding:var(--xt,8px) var(--xr,8px) 8px 20px;gap:12px}
+#drw .hd .hi{order:0}
+#drw .hd h2{order:1}
+#drw .hd .cl{order:2;margin-left:auto}

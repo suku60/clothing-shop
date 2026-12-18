@@ -15,8 +15,8 @@ const unid=n=>n+(n===1?' unidad':' unidades'),prods=n=>n+(n===1?' producto':' pr
 const cartEvt=(name,pid,q)=>{try{document.dispatchEvent(new CustomEvent(name,{detail:{id:pid,quantity:q}}))}catch(e){}};
 function lockUI(){document.body.classList.toggle('lock',DRW.open||AN.open||HOT.open)}
 function dLine(l){const p=l.p,sz=l.i.sz,max=p.t==='s'?99:stockOf(p,sz),nm=esc(p.n),hex=colHex(p.col[0]);
- return`<div class="dr"><div class="bn" aria-hidden="true"><i>${ic('trash',24)}</i></div><div class="dl${DRW.ld===l.ix?' ld':''}" data-ix="${l.ix}"><a class="tile" href="#producto-${p.id}" data-a="cartclose" tabindex="-1" aria-hidden="true">${art(p,hex)}</a><div class="di"><a class="dn" href="#producto-${p.id}" data-a="cartclose">${nm}</a><span class="mut">${esc(fmtSz(p,sz))} · ${eur(l.pr)}</span>${p.pickup?'<span class="warnbox">Solo recogida en tienda</span>':''}<div class="row nw dq"><span class="qty"><button data-a="dq" data-id="${l.ix}" data-d="-1" ${l.i.q<=1?'disabled':''} aria-label="Quitar una unidad de ${nm}">–</button><b aria-live="polite">${l.i.q}</b><button data-a="dq" data-id="${l.ix}" data-d="1" ${l.i.q>=max?'disabled':''} aria-label="Añadir una unidad de ${nm}">+</button></span><button class="lnk" data-a="dcrm" data-id="${l.ix}" aria-label="Eliminar ${nm} de la cesta">Eliminar</button></div></div><b class="price dt">${eur(l.pr*l.i.q)}</b><span class="spn" aria-hidden="true"></span></div></div>`}
-function dUndoOne(u){const it=u.items[0].it,p=PM[it.id]||{n:'el producto'};return`<div class="und" role="status"><span>Has quitado <b>${esc(p.n)}</b> (${esc(fmtSz(p,it.sz))}) de la cesta.</span><button class="btn sm" data-a="dundo">Deshacer</button></div>`}
+ return`<div class="dr"><button class="bn" data-a="dcrm" data-id="${l.ix}" tabindex="-1" aria-label="Eliminar ${nm} de la cesta"><i>${ic('trash',24)}</i></button><div class="dl${DRW.ld===l.ix?' ld':''}" data-ix="${l.ix}"><a class="tile" href="#producto-${p.id}" data-a="cartclose" tabindex="-1" aria-hidden="true">${art(p,hex)}</a><div class="di"><a class="dn" href="#producto-${p.id}" data-a="cartclose">${nm}</a><span class="mut">${esc(fmtSz(p,sz))} · ${eur(l.pr)}</span>${p.pickup?'<span class="warnbox">Solo recogida en tienda</span>':''}<div class="row nw dq"><span class="qty"><button data-a="dq" data-id="${l.ix}" data-d="-1" ${l.i.q<=1?'disabled':''} aria-label="Quitar una unidad de ${nm}">–</button><b aria-live="polite">${l.i.q}</b><button data-a="dq" data-id="${l.ix}" data-d="1" ${l.i.q>=max?'disabled':''} aria-label="Añadir una unidad de ${nm}">+</button></span><button class="lnk" data-a="dcrm" data-id="${l.ix}" aria-label="Eliminar ${nm} de la cesta">Eliminar</button></div></div><b class="price dt">${eur(l.pr*l.i.q)}</b><span class="spn" aria-hidden="true"></span></div></div>`}
+function dUndoOne(u){const it=u.items[0].it,p=PM[it.id]||{n:'el producto'};return`<div class="und hole" role="status"${DRW.hole?` style="height:${DRW.hole}px"`:''}><span>Has quitado <b>${esc(p.n)}</b> (${esc(fmtSz(p,it.sz))}) de la cesta.</span><button class="btn sm" data-a="dundo">Deshacer</button></div>`}
 function drwHTML(){const t=cartTotals(),u=undoOK(),head=`<div class="hd"><button class="xb cl" data-a="cartclose" aria-label="Cerrar la cesta">${ic('x',22)}</button><h2 id="drwt">Tu cesta${t.n?` <small>(${prods(t.n)})</small>`:''}</h2><span class="hi" aria-hidden="true">${ic('bag',32)}</span></div>`;
  let body='';
  if(u&&u.kind==='all')body+=`<div class="und" role="status"><span>Has vaciado la cesta.</span><button class="btn sm" data-a="dundo">Deshacer</button></div>`;
@@ -38,7 +38,7 @@ function drawer(open){const d=$('#drw');
  setTimeout(()=>{if(!DRW.open){d.classList.remove('on');d.innerHTML=''}},320)}
 function dqty(ix,dl){const d=D(),l=d.cart[ix];if(!l)return;const p=PM[l.id],max=p.t==='s'?99:stockOf(p,l.sz),nq=l.q+dl;if(nq<1||nq>max)return;
  DRW.ld=ix;drwRender();setTimeout(()=>{const l2=D().cart[ix];if(l2)l2.q=nq;DRW.ld=-1;save();live(p.n+': '+unid(nq));rerenderCart()},280)}
-function dremove(ix){const p=PM[D().cart[ix].id],q=D().cart[ix].q;removeLine(ix);cartEvt('removed_from_cart',p.id,q);rerenderCart()}
+function dremove(ix){{const rw=document.querySelector(`#drw .dl[data-ix="${ix}"]`);DRW.hole=rw?rw.parentNode.offsetHeight:0}const p=PM[D().cart[ix].id],q=D().cart[ix].q;removeLine(ix);cartEvt('removed_from_cart',p.id,q);rerenderCart()}
 function dclear(){D().cart.forEach(i=>cartEvt('removed_from_cart',i.id,i.q));clearCart();DRW.conf=false;rerenderCart()}
 /* aviso */
 function showAdded(pid,sz,q){if(onCartPage())return;const p=PM[pid];let n=$('#addn');if(!n){n=document.createElement('div');n.id='addn';n.setAttribute('role','status');document.body.appendChild(n)}
@@ -95,21 +95,24 @@ function placeOrder(){const t=cartTotals(),dest={prov:CO.d.prov,pais:CO.d.pais},
 VIEWS.gracias=n=>{const o=S.orders.find(x=>x.n===n);if(!o)return VIEWS[404]();const st=STATES[o.estado]||STATES.procesando,store=o.store?S.cfg.tiendas.find(s=>s.id===o.store):null;
  return`<div class="stack"><div class="steps"><span>1 Cesta</span><span>2 Finalizar compra</span><span class="on">3 Gracias</span></div><h1>¡Gracias por tu pedido!</h1><div class="card stack"><div class="row sb"><b>Pedido ${esc(o.n)}</b><span class="tag">${ic(st[0],14)}${st[1]}</span></div>${o.items.map(i=>`<div class="row sb"><span>${esc(i.n)}${i.sz!=='Sesión'?' · talla '+esc(i.sz):''} × ${i.q}</span><span class="price">${eur(i.pr*i.q)}</span></div>`).join('')}<div class="row sb"><b>Total</b><b class="price">${eur(o.total)}</b></div>${o.fechaEntrega?`<div class="msg ok">${ic('truck')}<span>${store?'Puedes recogerlo':'Lo recibirás'} a partir del <b>${esc(o.fechaEntrega)}</b>. Plazo: ${esc(S.cfg.envios.plazo)}${o.pais==='PT'?' (Portugal '+esc(S.cfg.envios.plazoPT)+')':''}.</span></div>`:''}${o.estado==='espera'?`<div class="msg am">${ic('info')}<span>Tu pedido está en espera. Te enviaremos el presupuesto y podrás pagar con el correo de la tienda.</span></div>`:''}${store?`<p>Recógelo en <b>${esc(store.n)}</b>: ${esc(store.dir)}. <a href="${mapsUrl(store.mapa)}">Cómo llegar</a></p>`:''}<p class="mut">Te hemos enviado un correo con el resumen${S.cfg.entorno==='pruebas'?' (en pruebas se guarda y no se envía)':''}.</p></div><div class="row"><a class="btn pri" href="#tienda">Seguir mirando</a>${loggedIn()?`<a class="btn" href="#cuenta-pedido-${o.n}">Ver el pedido</a>`:''}</div></div>`};
 
-/* arrastrar para quitar */
-(function(){let g=null,sup=false;
- const rowOf=e=>e.target.closest&&e.target.closest('#drw .dl');
- document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;const r=rowOf(e);if(!r||r.classList.contains('ld'))return;g={r,w:r.parentNode,x:e.clientX,y:e.clientY,dx:0,on:false,id:e.pointerId,t:Date.now()}});
- document.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
-  if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<8)return;g.on=true;g.r.classList.add('drag');try{g.r.setPointerCapture(e.pointerId)}catch(_){}}
-  g.dx=dx;drag(g)});
- function drag(g){const w=g.r.offsetWidth,th=Math.min(120,w*.35),a=Math.abs(g.dx),p=Math.min(1,a/th),b=g.w.querySelector('.bn');
-  g.r.style.transform=`translateX(${g.dx}px)`;b.style.width=a+'px';b.style.left=g.dx>0?'0':'auto';b.style.right=g.dx>0?'auto':'0';b.style.setProperty('--p',p.toFixed(3));g.p=p}
- function end(e){if(!g||(e&&e.pointerId!==g.id))return;const o=g;g=null;if(!o.on)return;sup=true;setTimeout(()=>sup=false,60);
-  const r=o.r,w=o.w,b=w.querySelector('.bn'),W=r.offsetWidth,del=e&&e.type==='pointerup'&&o.p>=1;
-  r.classList.remove('drag');r.classList.add('rel');
-  if(del){const s=o.dx>0?1:-1;r.style.transform=`translateX(${s*W}px)`;b.style.width=W+'px';b.style.setProperty('--p',1);
-   setTimeout(()=>{const x=r.querySelector('[data-a=dcrm]');if(x)x.click()},230)}
-  else{r.style.transform='';b.style.width='0';b.style.setProperty('--p',0);setTimeout(()=>r.classList.remove('rel'),260)}}
+/* arrastrar para quitar (modelo iOS/Material): deslizar muestra «Eliminar»; solo un deslizamiento largo borra directamente */
+(function(){const REV=88;let g=null,sup=false,open=null;
+ function setX(w,x,anim,full){const r=w.querySelector('.dl'),b=w.querySelector('.bn'),a=Math.abs(x);
+  r.classList.toggle('rel',!!anim);r.style.transform=x?`translateX(${x}px)`:'';
+  b.style.width=a+'px';b.style.left=x>0?'0':'auto';b.style.right=x>0?'auto':'0';b.style.setProperty('--p',Math.min(1,a/REV).toFixed(3));b.classList.toggle('go',!!full);w._x=x}
+ function closeOpen(except){if(open&&open!==except){setX(open,0,1);open.classList.remove('opn');open=null}}
+ document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button)return;const r=e.target.closest&&e.target.closest('#drw .dl');if(!r||r.classList.contains('ld')){if(!(e.target.closest&&e.target.closest('#drw .bn')))closeOpen();return}
+  closeOpen(r.parentNode);g={r,w:r.parentNode,x0:r.parentNode._x||0,x:r.parentNode._x||0,sx:e.clientX,sy:e.clientY,on:false,id:e.pointerId}});
+ document.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.sx,dy=e.clientY-g.sy;
+  if(!g.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){g=null;return}if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.5)return;g.on=true;g.r.classList.add('drag');g.w.classList.add('drg');try{g.r.setPointerCapture(e.pointerId)}catch(_){}}
+  const W=g.r.offsetWidth;g.x=Math.max(-W,Math.min(W,g.x0+dx));setX(g.w,g.x,0,Math.abs(g.x)>=W*.6)});
+ function end(e){if(!g||e.pointerId!==g.id)return;const o=g;g=null;if(!o.on)return;sup=true;setTimeout(()=>sup=false,80);
+  const w=o.w,W=o.r.offsetWidth,a=Math.abs(o.x),s=o.x>0?1:-1;o.r.classList.remove('drag');w.classList.remove('drg');
+  if(e.type==='pointerup'&&a>=W*.6){setX(w,s*W,1,1);setTimeout(()=>{const b=w.querySelector('.bn');b&&b.click()},230)}
+  else if(e.type==='pointerup'&&a>=REV*.5){setX(w,s*REV,1);w.classList.add('opn');open=w}
+  else{setX(w,0,1);w.classList.remove('opn');if(open===w)open=null}}
  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
- document.addEventListener('click',e=>{if(sup&&e.target.closest&&e.target.closest('#drw .dl')){e.preventDefault();e.stopPropagation()}},true);
+ document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('#drw .dl');if(!r)return;const w=r.parentNode;
+  if(sup){e.preventDefault();e.stopPropagation();return}
+  if(w._x){e.preventDefault();e.stopPropagation();setX(w,0,1);w.classList.remove('opn');if(open===w)open=null}},true);
 })();

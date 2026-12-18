@@ -3308,7 +3308,7 @@ body.lock #wa,body.lock #up{display:none!important}
 .dr .dl{background:var(--bg);touch-action:pan-y;will-change:transform}
 .dr .dl.drag{transition:none;user-select:none;-webkit-user-select:none}
 .dr .dl.rel{transition:transform .25s cubic-bezier(.3,.7,.3,1)}
-.dr .bn{transition:none}.dr .dl.rel+*{}
+
 /* modo app instalada */
 @media (display-mode:standalone){
 html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
@@ -3317,3 +3317,10 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 }
 @property --p{syntax:'<number>';inherits:true;initial-value:0}
 .dr:has(.dl.rel) .bn{transition:width .25s cubic-bezier(.3,.7,.3,1),--p .25s}
+
+/* v1.1b: «Eliminar» revelado + aviso de deshacer del tamaño exacto del hueco */
+.dr .bn{border:0;padding:0;margin:0;font:inherit;cursor:pointer;pointer-events:none}
+.dr.opn:not(.drg) .bn{pointer-events:auto}
+.dr .bn i{transition:transform .2s ease}
+.dr .bn.go i{transform:scale(1.35)}
+.und.hole{margin:0;box-sizing:border-box;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 14px;display:flex;align-items:center;justify-content:space-between;overflow:hidden}

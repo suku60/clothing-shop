@@ -90,11 +90,20 @@ let HT=0,HU=0,HG=null;
 const HOT={open:false,anim:null,btn:null,g:null};
 function heroDots(i){$$('#hero .dts button').forEach((b,k)=>{if(k===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})}
 let HA=0;
+const mqDesk=matchMedia('(min-width:900px)');
+function heroLayout(){const h=$('#hero');if(!h)return;const sl=h.querySelector('.sl.i4'),hc=h.querySelector('.sl.i4 .hc'),tx=h.querySelector('.sl.i4 .tx');
+ if(!sl||!hc||!tx||!mqDesk.matches){h.style.removeProperty('--txl');h.style.removeProperty('--txw');return}
+ const r=hc.getBoundingClientRect(),sr=sl.getBoundingClientRect(),base=parseFloat(getComputedStyle(sl).paddingLeft)||0;
+ const gapR=Math.max(0,sr.right-(r.right-(sr.left<0?0:0))),sx=r.left-((hc.closest('.sl')).offsetLeft||0);
+ const slideLeft=hc.closest('.sl').getBoundingClientRect().left,rr=r.right-slideLeft,rl=r.left-slideLeft,W=sl.clientWidth,gr=Math.max(0,W-rr);
+ const txl=Math.max(0,gr-base),left=base+txl;h.style.setProperty('--txl',txl+'px');h.style.setProperty('--txw',Math.max(260,Math.min(560,rl+90-left))+'px')}
+let HL=0;const heroLayoutSoon=()=>{cancelAnimationFrame(HL);HL=requestAnimationFrame(heroLayout)};
+addEventListener('resize',heroLayoutSoon);
 function heroGo(i){const t=$('#hero .trk');if(!t)return;HG=i;heroDots(i);cancelAnimationFrame(HA);const to=t.clientWidth*i,from=t.scrollLeft,red=matchMedia('(prefers-reduced-motion:reduce)').matches;
  if(red||Math.abs(to-from)<2){t.scrollLeft=to;HG=null;return}
  const T=650,t0=performance.now(),ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;t.style.scrollSnapType='none';
  const step=n=>{const k=Math.min(1,(n-t0)/T);t.scrollLeft=from+(to-from)*ease(k);if(k<1)HA=requestAnimationFrame(step);else{t.style.scrollSnapType='';t.scrollLeft=to;HG=null}};HA=requestAnimationFrame(step)}
-function bindHero(){clearInterval(HT);const t=$('#hero .trk');if(!t)return;const n=t.children.length;
+function bindHero(){clearInterval(HT);const t=$('#hero .trk');if(!t)return;const n=t.children.length;heroLayout();setTimeout(heroLayout,300);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(heroLayout);
  t.addEventListener('scroll',()=>{const i=Math.round(t.scrollLeft/t.clientWidth);if(HG!==null){if(i===HG)HG=null;return}heroDots(i)});
  if(n<2||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  ['pointerdown','wheel','keydown','touchstart'].forEach(ev=>t.addEventListener(ev,()=>{HU=Date.now()},{passive:true}));

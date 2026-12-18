@@ -215,8 +215,9 @@ function onScroll(){const y=scrollY,isCol=$('#top').classList.contains('col');
  if(FORCE){if(y>yF+8||y<=COLY)FORCE=false;else if(y<yF)yF=y}
  setCol(mqD.matches&&!FORCE&&y>(isCol?COLY:COLY+24));
  $('#up').classList.toggle('on',y>600);lastY=y}
+const VH0={w:0,h:0};
 function measureTop(){const t=$('#top');if(!t||t.classList.contains('col')||t.classList.contains('cg'))return;
- $('#topsp').style.height=t.offsetHeight+'px';document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');COLY=mqD.matches?$('#claims').offsetHeight+$('#mrow').offsetHeight:1e9;onScroll()}
+ $('#topsp').style.height=t.offsetHeight+'px';document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');if(!VH0.w||VH0.w!==innerWidth){VH0.w=innerWidth;VH0.h=innerHeight;document.documentElement.style.setProperty('--vh0',VH0.h+'px')}COLY=mqD.matches?$('#claims').offsetHeight+$('#mrow').offsetHeight:1e9;onScroll()}
 window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',measureTop);
 if(window.ResizeObserver)new ResizeObserver(measureTop).observe($('#top'));
 

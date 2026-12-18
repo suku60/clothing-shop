@@ -98,7 +98,7 @@ function act(a,id,el,e){
  case'rl':case'rr':{const h=el.closest('.rail').querySelector('.hs');h.scrollBy({left:(a==='rr'?1:-1)*h.clientWidth*.8,behavior:'smooth'});break}
  case'bl':case'br':{const b=$('#brands');if(b)b.scrollBy({left:(a==='br'?1:-1)*b.clientWidth*.8,behavior:'smooth'});break}
  case'more':{const t=$(el.dataset.sel||'#'+id);if(t)t.classList.remove('cl');el.remove();break}
- case'slide':{const t=$('#hero .trk');t.scrollTo({left:t.clientWidth*(+id),behavior:'smooth'});break}
+ case'slide':HU=Date.now();heroGo(+id);break;case'hot':hotOpen(el);break;case'hotclose':hotClose();break;
  case'hsg':{HS.g=id;const sec=el.closest('section');const sg=el.closest('.seg');sg.dataset.v=id;$$('button',sg).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));const o=$('.cats6',sec);const t=document.createElement('div');t.innerHTML=catsHTML(id);o.replaceWith(t.firstChild);break}
  case'gen':{F.g=id;F.page=1;refreshList();break}
  case'fpanel':F.panel=!F.panel;refreshList();break;
@@ -186,7 +186,7 @@ document.addEventListener('change',e=>{const el=e.target,i=el.dataset.i;
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.fk)return;const k=d.dataset.fk,a=(x,v)=>{const i=x.indexOf(v);if(i<0)x.push(v)},r=(x,v)=>{const i=x.indexOf(v);if(i>=0)x.splice(i,1)};if(d.open){a(F.open,k);r(F.shut,k)}else{r(F.open,k);a(F.shut,k)}},true);
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&(e.target.id==='q'||e.target.id==='mq')){e.preventDefault();F.q=e.target.value;F.key='';closeAll();const s=$('#sug');if(s)s.innerHTML='';nav('buscar')}
- if(e.key==='Escape'){if($('#modal').classList.contains('on'))closeModal();else if(AN.open)closeAdded();else if(DRW.open)drawer(false);else if($('#mob').classList.contains('on'))mobMenu(false);const s=$('#sug');if(s)s.innerHTML='';if(SO)searchToggle(false);$$('.um.open').forEach(w=>setUM(w,false))}});
+ if(e.key==='Escape'){if($('#modal').classList.contains('on'))closeModal();else if(HOT.open)hotClose();else if(AN.open)closeAdded();else if(DRW.open)drawer(false);else if($('#mob').classList.contains('on'))mobMenu(false);const s=$('#sug');if(s)s.innerHTML='';if(SO)searchToggle(false);$$('.um.open').forEach(w=>setUM(w,false))}});
 document.addEventListener('click',e=>{if(!e.target.closest('.sbox')){const s=$('#sug');if(s&&s.innerHTML)s.innerHTML=''}if(e.target.id==='modal')closeModal();});
 window.addEventListener('hashchange',()=>withLoader(()=>{closeAll();render();const r=route();if(!['cookies','plazos-de-entrega','metodos-de-pago'].includes(r.n))window.scrollTo({top:0,behavior:'instant'})}));
 /* Cabecera fija con plegado. #topsp reserva siempre la altura completa, así que cambiar la clase «col»
@@ -216,7 +216,7 @@ function onScroll(){const y=scrollY,isCol=$('#top').classList.contains('col');
  setCol(mqD.matches&&!FORCE&&y>(isCol?COLY:COLY+24));
  $('#up').classList.toggle('on',y>600);lastY=y}
 function measureTop(){const t=$('#top');if(!t||t.classList.contains('col')||t.classList.contains('cg'))return;
- $('#topsp').style.height=t.offsetHeight+'px';COLY=mqD.matches?$('#claims').offsetHeight+$('#mrow').offsetHeight:1e9;onScroll()}
+ $('#topsp').style.height=t.offsetHeight+'px';document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');COLY=mqD.matches?$('#claims').offsetHeight+$('#mrow').offsetHeight:1e9;onScroll()}
 window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',measureTop);
 if(window.ResizeObserver)new ResizeObserver(measureTop).observe($('#top'));
 

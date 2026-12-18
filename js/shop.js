@@ -62,7 +62,7 @@ function rail(list,id){const l=list.filter(Boolean);if(!l.length)return'';return
 /* ---------- portada ---------- */
 function slide(s,i){const hex=colHex(((P.find(p=>p.c===s.cat)||P[0]).col)[0]);const pa=P.find(p=>p.c===s.cat)||P[0];
  if(s.tipo===2&&PM[s.pid]){const p=PM[s.pid];return`<div class="sl" role="group" aria-label="Pantalla ${i+1}"><div class="tx"><h2>${esc(s.t)}</h2><p>${esc(vars(s.x))}</p><div class="row"><span class="hand">${esc(p.n)} · ${eur(p.p)}</span></div><a class="btn pri" href="#producto-${p.id}">${esc(s.bt||'Ver producto')}</a></div><div class="art">${art(p,colHex(p.col[0]))}</div></div>`}
- if(s.tipo===4)return`<div class="sl i4" role="group" aria-label="Pantalla ${i+1}" style="background-image:url('${esc(s.img||'img/hero-bg.jpg')}')"><div class="tx"><h2>${esc(s.t)}</h2><p>${esc(vars(s.x))}</p><a class="btn pri" href="#${s.u||'tienda'}">${esc(s.bt||'Ver')}</a></div>${s.fg?`<img class="hc" src="${esc(s.fg)}" alt="">`:''}</div>`;
+ if(s.tipo===4)return`<div class="sl i4" role="group" aria-label="Pantalla ${i+1}" style="background-image:url('${esc(s.img||'img/hero-bg.jpg')}')"><div class="tx"><h2>${esc(s.t)}</h2><p>${esc(vars(s.x))}</p><a class="btn pri" href="#${s.u||'tienda'}">${esc(s.bt||'Ver')}</a></div>${s.fg?`<span class="hcw" style="--ar:${s.ar||.75}"><img class="hc" src="${esc(s.fg)}" alt="">${s.hot?`<button class="hot" data-a="hot" style="left:${s.hot[0]}%;top:${s.hot[1]}%" aria-label="Ver el detalle de la prenda"></button>`:''}</span>`:''}</div>`;
  if(s.tipo===3)return`<div class="sl i3" role="group" aria-label="Pantalla ${i+1}"><div class="full" style="background:${tint(hex)}">${art(pa,hex)}</div><div class="tx" style="position:absolute;left:22px;bottom:70px"><a class="btn pri" href="#${s.u||'tienda'}">${esc(s.bt||'Ver')}</a></div></div>`;
  const ov=(s.ov||[]).slice(0,4).map((o,k)=>`<span class="ov" style="top:${12+k*18}%;right:${6+(k%2)*22}%">${esc(o)}</span>`).join('');
  return`<div class="sl" role="group" aria-label="Pantalla ${i+1}"><div class="tx"><h2>${esc(s.t)}</h2><p>${esc(vars(s.x))}</p><a class="btn pri" href="#${s.u||'tienda'}">${esc(s.bt||'Ver más')}</a></div><div class="art">${art(pa,hex)}</div>${ov}</div>`}
@@ -86,7 +86,31 @@ function homeSec(id,t){const h=S.cfg.home,all=h.destacados.map(i=>PM[i]).filter(
  return''}
 VIEWS.inicio=()=>{const h=S.cfg.home;return`<div class="stack" style="gap:0"><h1 class="sr">Disobedient: ropa underground de lavado ácido para mujer y hombre</h1>${h.orden.filter(o=>o[1]).map(o=>`<section class="sec" data-sec="${o[0]}">${homeSec(o[0],o[2])}</section>`).join('')}</div>`}
 AFTER.inicio=()=>{startBrands();bindHero()};
-function bindHero(){const t=$('#hero .trk');if(!t)return;t.addEventListener('scroll',()=>{const i=Math.round(t.scrollLeft/t.clientWidth);$$('#hero .dts button').forEach((b,k)=>{if(k===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})})}
+let HT=0,HU=0,HG=null;
+const HOT={open:false,anim:null,btn:null,g:null};
+function heroDots(i){$$('#hero .dts button').forEach((b,k)=>{if(k===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})}
+let HA=0;
+function heroGo(i){const t=$('#hero .trk');if(!t)return;HG=i;heroDots(i);cancelAnimationFrame(HA);const to=t.clientWidth*i,from=t.scrollLeft,red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(red||Math.abs(to-from)<2){t.scrollLeft=to;HG=null;return}
+ const T=650,t0=performance.now(),ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;t.style.scrollSnapType='none';
+ const step=n=>{const k=Math.min(1,(n-t0)/T);t.scrollLeft=from+(to-from)*ease(k);if(k<1)HA=requestAnimationFrame(step);else{t.style.scrollSnapType='';t.scrollLeft=to;HG=null}};HA=requestAnimationFrame(step)}
+function bindHero(){clearInterval(HT);const t=$('#hero .trk');if(!t)return;const n=t.children.length;
+ t.addEventListener('scroll',()=>{const i=Math.round(t.scrollLeft/t.clientWidth);if(HG!==null){if(i===HG)HG=null;return}heroDots(i)});
+ if(n<2||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ ['pointerdown','wheel','keydown','touchstart'].forEach(ev=>t.addEventListener(ev,()=>{HU=Date.now()},{passive:true}));
+ HT=setInterval(()=>{const h=$('#hero');if(!h){clearInterval(HT);return}if(document.hidden||HOT.open||Date.now()-HU<12000||h.matches(':hover'))return;const r=h.getBoundingClientRect();if(r.bottom<80||r.top>innerHeight-80)return;heroGo((Math.round(t.scrollLeft/t.clientWidth)+1)%n)},7000)}
+/* punto latente + popup que se expande desde él */
+function hotEl(){let e=$('#hot');if(!e){e=document.createElement('div');e.id='hot';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label','Detalle de la prenda');e.hidden=true;e.innerHTML=`<button class="hx" data-a="hotclose" aria-label="Cerrar">${ic('x',24)}</button>`;document.body.appendChild(e)}return e}
+const hotClip=(g,r)=>`circle(${r}px at ${g.cx}px ${g.cy}px)`;
+function hotOpen(btn){if(HOT.open)return;const e=hotEl(),r=btn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,g={cx,cy,r0:7,R:Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+6};
+ HOT.open=true;HOT.btn=btn;HOT.g=g;e.hidden=false;lockUI();if(HOT.anim)HOT.anim.cancel();
+ const red=matchMedia('(prefers-reduced-motion:reduce)').matches;e.classList.add('in');
+ if(!red)HOT.anim=e.animate([{clipPath:hotClip(g,g.r0)},{clipPath:hotClip(g,g.R)}],{duration:720,easing:'cubic-bezier(.55,0,.15,1)',fill:'both'});else e.style.clipPath='none';
+ e.querySelector('.hx').focus({preventScroll:true})}
+function hotClose(quick){if(!HOT.open)return;const e=hotEl(),g=HOT.g,red=matchMedia('(prefers-reduced-motion:reduce)').matches;HOT.open=false;e.classList.remove('in');lockUI();
+ const done=()=>{if(!HOT.open){e.hidden=true;e.style.clipPath=''}if(HOT.anim){HOT.anim.cancel();HOT.anim=null}const b=HOT.btn;if(b&&document.contains(b))b.focus({preventScroll:true})};
+ if(red||quick){done();return}
+ if(HOT.anim)HOT.anim.cancel();const a=e.animate([{clipPath:hotClip(g,g.R)},{clipPath:hotClip(g,g.r0)}],{duration:560,easing:'cubic-bezier(.55,0,.15,1)',fill:'both'});HOT.anim=a;a.onfinish=done}
 function startBrands(){clearInterval(brandTimer);const b=$('#brands');if(!b)return;let pause=false;['mouseenter','focusin'].forEach(e=>b.addEventListener(e,()=>pause=true));['mouseleave','focusout'].forEach(e=>b.addEventListener(e,()=>pause=false));
  brandTimer=setInterval(()=>{if(pause||!$('#brands'))return;const w=b.firstElementChild.offsetWidth+12;if(b.scrollLeft+b.clientWidth>=b.scrollWidth-4)b.scrollTo({left:0,behavior:'smooth'});else b.scrollBy({left:w,behavior:'smooth'})},5000)}
 

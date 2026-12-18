@@ -109,7 +109,7 @@ function bindHero(){clearInterval(HT);const t=$('#hero .trk');if(!t)return;const
  ['pointerdown','wheel','keydown','touchstart'].forEach(ev=>t.addEventListener(ev,()=>{HU=Date.now()},{passive:true}));
  HT=setInterval(()=>{const h=$('#hero');if(!h){clearInterval(HT);return}if(document.hidden||HOT.open||Date.now()-HU<12000||h.matches(':hover'))return;const r=h.getBoundingClientRect();if(r.bottom<80||r.top>innerHeight-80)return;heroGo((Math.round(t.scrollLeft/t.clientWidth)+1)%n)},7000)}
 /* punto latente + popup que se expande desde él */
-function hotEl(){let e=$('#hot');if(!e){e=document.createElement('div');e.id='hot';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label','Detalle de la prenda');e.hidden=true;e.innerHTML=`<button class="hx" data-a="hotclose" aria-label="Cerrar">${ic('x',24)}</button>`;document.body.appendChild(e)}return e}
+function hotEl(){let e=$('#hot');if(!e){e=document.createElement('div');e.id='hot';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label','Detalle de la prenda');e.hidden=true;e.innerHTML=`<button class="xb hx" data-a="hotclose" aria-label="Cerrar">${ic('x',22)}</button>`;document.body.appendChild(e)}return e}
 const hotClip=(g,r)=>`circle(${r}px at ${g.cx}px ${g.cy}px)`;
 function hotOpen(btn){if(HOT.open)return;const e=hotEl(),r=btn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,g={cx,cy,r0:7,R:Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+6};
  HOT.open=true;HOT.btn=btn;HOT.g=g;e.hidden=false;lockUI();if(HOT.anim)HOT.anim.cancel();

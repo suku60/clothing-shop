@@ -181,5 +181,5 @@ document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.cla
 /* la X de la cesta cae justo encima del icono de la cesta del header */
 function drwAlign(){const b=[...document.querySelectorAll('#top [data-a=cartopen]')].find(e=>e.getBoundingClientRect().width>0),d=$('#drw');if(!b||!d)return;
  const r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,cl=v=>Math.max(4,Math.min(240,Math.round(v)));
- d.style.setProperty('--xr',cl(innerWidth-cx-22)+'px');d.style.setProperty('--xt',cl(cy-22)+'px')}
+ const xr=Math.max(4,Math.round(innerWidth-cx-22));d.style.setProperty('--xr',xr+'px');d.style.setProperty('--xt',cl(cy-22)+'px');d.classList.toggle('xw',xr>120)}
 addEventListener('resize',()=>{if(DRW.open)drwAlign()});

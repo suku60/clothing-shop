@@ -3434,3 +3434,130 @@ html{-webkit-tap-highlight-color:transparent}
 #drw .hd .hi{order:0}
 #drw .hd h2{order:1}
 #drw .hd .cl{order:2;margin-left:auto}
+/* ===================== v1.7 · rediseño (referencia TABOO) =====================
+   Ideas tomadas: titulares serif en mayúsculas con ornamento a los lados, fichas de producto
+   con filas rayadas, categorías como lista grande con franja burdeos y medallones, manifiesto
+   con palabra fantasma detrás. La paleta y la acción principal siguen siendo las de la guía. */
+:root{--fs:'Labrada',Georgia,'Times New Roman',serif;--orn:var(--red-500);
+ --ornm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 14'%3E%3Cpath d='M0 4h21M0 7h31M0 10h21M24 1v12M28 3v8' stroke='%23000' stroke-width='1.4' fill='none'/%3E%3C/svg%3E");
+ --crsm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 24'%3E%3Cpath d='M9 0v24M2 6h14M5 10.5h8' stroke='%23000' stroke-width='1.6' fill='none'/%3E%3C/svg%3E")}
+html[data-theme="light"]{--orn:var(--red-300)}
+/* Titulares de las secciones de inicio */
+.sec[data-sec]>h2{font:500 clamp(22px,2.4vw,30px)/1.1 var(--fs);text-transform:uppercase;letter-spacing:.07em;text-align:center;display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 20px;color:var(--hd)}
+.sec[data-sec]>h2::before,.sec[data-sec]>h2::after{content:"";flex:none;width:34px;height:14px;background:var(--orn);-webkit-mask:var(--ornm) center/contain no-repeat;mask:var(--ornm) center/contain no-repeat}
+.sec[data-sec]>h2::after{transform:scaleX(-1)}
+@media (max-width:899px){.sec[data-sec]>h2{gap:10px}.sec[data-sec]>h2::before,.sec[data-sec]>h2::after{width:26px}}
+/* Tarjeta de producto: marco fino con esquinas y ficha rayada */
+.pc{border-radius:2px;padding:7px}
+.pc::after{content:"";position:absolute;inset:2px;pointer-events:none;opacity:.55;
+ --k:linear-gradient(var(--tx2),var(--tx2));
+ background:var(--k) left top/7px 1px no-repeat,var(--k) left top/1px 7px no-repeat,var(--k) right top/7px 1px no-repeat,var(--k) right top/1px 7px no-repeat,
+  var(--k) left bottom/7px 1px no-repeat,var(--k) left bottom/1px 7px no-repeat,var(--k) right bottom/7px 1px no-repeat,var(--k) right bottom/1px 7px no-repeat}
+.pc .tile{border-radius:0}
+.pc .spec{display:flex;flex-direction:column;font-size:12px;line-height:1.3}
+.pc .s1{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--tx2)}
+.pc .s1 .nm{font:600 14px/1.25 var(--fb);letter-spacing:0;min-height:2.5em;-webkit-line-clamp:2}
+.pc .s1 .nm::before{content:"";display:inline-block;width:7px;height:7px;background:var(--red-500);margin-right:7px;vertical-align:1px}
+.pc .pr{display:flex;flex-direction:column;align-items:flex-end;flex:none;text-align:right}
+.pc .pr .price{font-weight:700;font-size:14px}
+.pc .pr .old{margin:0;font-size:12px}
+.pc .s2{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);color:var(--tx2)}
+.pc .s2>span:last-child{color:var(--tx);text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc .s2 .ct,.pc .s2 .fmt{font-size:12px;text-transform:none;letter-spacing:0}
+/* Armario: lista grande de categorías */
+.cats6.catl{display:flex!important;flex-direction:column;gap:0;max-width:980px!important;margin:4px auto 0!important;border-top:1px dashed var(--bd)}
+.catl a{position:relative;display:flex;align-items:center;justify-content:center;min-height:68px;padding:6px 58px;border-bottom:1px dashed var(--bd);color:var(--tx);text-decoration:none;font:500 clamp(24px,3.4vw,42px)/1 var(--fs);text-transform:uppercase;letter-spacing:.06em;isolation:isolate;transition:background-color var(--d2) var(--ease-out),color var(--d2)}
+.catl a::before,.catl a::after{content:"";position:absolute;top:50%;width:16px;height:22px;margin-top:-11px;background:currentColor;opacity:.75;-webkit-mask:var(--crsm) center/contain no-repeat;mask:var(--crsm) center/contain no-repeat}
+.catl a::before{left:16px}.catl a::after{right:16px}
+.catl .cn{position:relative;z-index:1}
+.catl .md{position:absolute;top:50%;width:84px;height:84px;margin-top:-42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#0B0B0B;box-shadow:0 0 0 3px var(--red-300),0 0 0 6px var(--bg);opacity:0;scale:.6;transition:opacity var(--d2) var(--ease-out),scale var(--d3) var(--ease-out);pointer-events:none;z-index:2}
+.catl .md:first-child{left:clamp(70px,12%,170px)}.catl .md:last-child{right:clamp(70px,12%,170px)}
+.catl .md svg{width:60%;height:auto}
+.catl a:focus-visible{outline-offset:-3px}
+@media (hover:hover){.catl a:hover{background:var(--red-300);color:#fff}.catl a:hover .md{opacity:1;scale:1}}
+.catl a:active{background:var(--red-300);color:#fff}
+.catl a:focus-visible{background:var(--red-300);color:#fff}
+.catl a:focus-visible .md{opacity:1;scale:1}
+@media (max-width:899px){.catl a{min-height:54px;padding:4px 44px;font-size:24px}.catl a::before{left:12px}.catl a::after{right:12px}.catl .md{display:none}}
+/* Marcas */
+.brands a{border-radius:2px;font:500 17px var(--fs);text-transform:uppercase;letter-spacing:.07em}
+/* Manifiesto */
+.sec[data-sec="manifiesto"]{margin-top:28px}
+.mani{position:relative;text-align:center;padding:clamp(56px,9vw,120px) 16px;overflow:hidden;isolation:isolate;border-block:1px solid var(--line)}
+.mani .ghost{position:absolute;left:50%;top:50%;translate:-50% -52%;font:clamp(120px,24vw,340px)/.8 'Bokor',var(--fd);text-transform:uppercase;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--red-500) 55%,transparent);white-space:nowrap;z-index:-1;pointer-events:none;user-select:none}
+.mani .mt{font:clamp(44px,7.4vw,100px)/.92 'Bokor',var(--fd);text-transform:uppercase;letter-spacing:.02em;margin:0 0 20px;color:var(--hd)}
+.mani p{max-width:38ch;margin:0 auto 24px;color:var(--tx2)}
+.catl a{flex-direction:row;gap:0;text-align:center;width:100%}
+.catl a>span{min-height:0;line-height:1}
+.cats6.catl{width:100%}
+.mani .ghost{-webkit-text-stroke-color:color-mix(in srgb,var(--red-500) 40%,transparent)}
+@media (max-width:899px){.mani .ghost{top:34%;font-size:34vw}}
+/* ===== v1.7 · pulido (Impeccable) ===== */
+/* Avisos legibles en claro: el naranja sobre blanco no llegaba a 4,5:1 */
+html[data-theme="light"]{--warn:#A84300}
+/* Superficies del navegador con la paleta de la marca */
+::selection{background:color-mix(in srgb,var(--red-500) 70%,transparent);color:#fff}
+html{scrollbar-color:var(--bd) var(--bg);accent-color:var(--ac)}
+input,textarea{caret-color:var(--ac)}
+/* Tipografía: titulares equilibrados, párrafos sin viudas, cifras tabulares en precios y cantidades */
+h1,h2,h3,.mani .mt{text-wrap:balance}
+p{text-wrap:pretty}
+.price,.old,.qty input,.dl .pr,.sum,.tot{font-variant-numeric:tabular-nums}
+a{text-underline-offset:.18em}
+/* ===== v1.7 · revisión Emil Kowalski ===== */
+/* Barras de composición: escala en vez de anchura (sin recalcular la maqueta) */
+.bar i{width:100%;transform:scaleX(0);transform-origin:left center;transition:transform 700ms var(--ease-out)}
+/* Salidas de los paneles: más rápidas que la entrada pero con curva de salida (ease-in se siente lento) */
+#mob .mp,#drw .pn{transition:transform 220ms var(--ease-out)}
+#mob .mbk,#drw .vl{transition:opacity 220ms var(--ease-out)}
+/* Medallones del armario: 250 ms máximo para algo que se repite al pasar */
+.catl .md{transition:opacity 160ms var(--ease-out),scale 240ms var(--ease-out)}
+.catl a{transition:background-color 160ms var(--ease-out),color 160ms var(--ease-out)}
+/* Respuesta al pulsar en tarjetas y filas */
+.pc .lk:active .tile{scale:.985}
+.pc .tile{transition:scale var(--d1) var(--ease-out)}
+.brands a:active,.adv .card:active{scale:.97}
+.brands a,.adv .card{transition:scale var(--d1) var(--ease-out),background-color var(--d1)}
+#drw .vl{touch-action:none}
+@media (min-width:600px) and (max-width:899px){.rail .hs>*{flex:0 0 calc((100% - 24px)/2.25)}}
+/* Pantallas muy estrechas (iPhone SE 1.ª gen., plegables): la cabecera no cabía y la cesta quedaba fuera */
+@media (max-width:374px){
+#top .ib{width:40px;min-width:40px;height:40px}
+#top .logo{min-width:0;flex:0 1 auto}
+#top .logo img{max-width:100%;height:auto;width:clamp(78px,31vw,123px)}
+}
+@media (max-width:339px){#top a.ib[href="#mi-lista"]{display:none}}
+/* Móvil en horizontal / pantallas bajas: la lista de la cesta se quedaba en ~90 px */
+@media (max-height:520px){
+#drw .hd{padding-bottom:4px}
+#drw .hd h2{font-size:20px}
+#drw .hd .hi svg{width:22px;height:22px}
+#drw .ft{padding:8px 16px calc(8px + env(safe-area-inset-bottom));gap:6px}
+#drw .ft .nt{display:none}
+#drw .ft .st{font-size:15px}#drw .ft .st b{font-size:17px}
+#drw .ft .btn{min-height:40px;padding-block:6px}
+}
+/* Las filas de la cesta no deben encogerse (en pantallas bajas se cortaban) */
+#drw .bd>*{flex-shrink:0}
+/* Escritorio ancho: el icono de la cesta queda lejos del borde. La X se queda sobre el icono
+   y el título baja a su propia fila para no chocar con ella */
+#drw.xw .hd{position:relative;flex-wrap:wrap;padding:calc(var(--xt) + 56px) 20px 12px}
+#drw.xw .hd .cl{position:absolute;top:var(--xt);right:var(--xr);margin:0}
+/* Cesta en pantallas estrechas: el precio baja para que el nombre tenga sitio */
+@media (max-width:400px){
+#drw .dl{grid-template-columns:56px minmax(0,1fr);gap:10px}
+#drw .dl .price.dt{grid-column:2;justify-self:end;margin-top:-4px}
+}
+/* Barra fija de la ficha en móviles muy estrechos: sin nombre (ya está arriba), solo precio */
+@media (max-width:374px){#fbar .nm{font-size:0;line-height:1}#fbar .nm br{display:none}#fbar .nm .price{font-size:16px}}
+/* Hero con el móvil en horizontal: texto y personaje lado a lado (antes el personaje desaparecía) */
+@media (max-width:899px) and (orientation:landscape) and (max-height:520px){
+.hero .sl.i4{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);column-gap:12px;align-items:center;padding:10px var(--gut) 34px}
+.hero .sl.i4 .hcw{grid-column:2;grid-row:1;height:100%;width:auto;max-height:100%;align-self:end}
+.hero .sl.i4 .tx{grid-column:1;grid-row:1}
+.hero .sl.i4 .tx h2{font-size:clamp(26px,5vw,40px)}
+}
+@media (max-width:400px){#drw .dl .tile{width:56px;height:56px}}
+@media (max-width:374px){#fbar .nm{flex:0 0 auto;overflow:visible;white-space:nowrap;text-overflow:clip;max-width:none}}
+@media (max-width:374px){#fbar{gap:8px;padding-left:10px;padding-right:10px}#fbar .tile{width:40px;height:40px;flex:none}}
+@media (max-width:339px){#fbar .tile{display:none}}

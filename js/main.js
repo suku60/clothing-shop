@@ -112,7 +112,7 @@ function act(a,id,el,e){
  case'bl':case'br':{const b=$('#brands');if(b)b.scrollBy({left:(a==='br'?1:-1)*b.clientWidth*.8,behavior:'smooth'});break}
  case'more':{const t=$(el.dataset.sel||'#'+id);if(t)t.classList.remove('cl');el.remove();break}
  case'slide':HU=Date.now();heroGo(+id);break;case'hot':hotOpen(el);break;case'hotclose':hotClose();break;
- case'hsg':{HS.g=id;const sec=el.closest('section');const sg=el.closest('.seg');sg.dataset.v=id;$$('button',sg).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));const o=$('.cats6',sec);const t=document.createElement('div');t.innerHTML=catsHTML(id);o.replaceWith(t.firstChild);break}
+ case'hsg':{HS.g=id;const sec=el.closest('section');const sg=el.closest('.seg');sg.dataset.v=id;$$('button',sg).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));const o=$('.catg',sec);const t=document.createElement('div');t.innerHTML=catsHTML(id);o.replaceWith(t.firstChild);break}
  case'gen':{F.g=id;F.page=1;refreshList();break}
  case'fpanel':F.panel=!F.panel;refreshList();break;
  case'fclear':F.sel={};F.tog={};F.min=0;F.max=200;F.page=1;refreshList();break;

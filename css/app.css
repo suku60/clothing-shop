@@ -3610,3 +3610,76 @@ html[data-theme="light"] .adv.clm .ci{color:var(--red-300);border-color:color-mi
 /* Rejilla de la tienda a dos columnas en móvil: la talla ocupa su propia fila para que se lea */
 @media (max-width:479px){#plist .pc .buy .r1{flex-wrap:wrap}#plist .pc .buy select{flex:1 1 100%}#plist .pc .buy .qty{flex:1 1 100%}}
 @media (max-width:479px){#plist .pc .buy .qty{display:flex;justify-content:space-between}#plist .pc .buy .qty input{flex:1 1 auto;min-width:0;text-align:center}}
+/* ===================== v1.9 · el header marca el diseño =====================
+   Lenguaje del header en escritorio: fondo negro, letra gótica (Bokor) en mayúsculas muy espaciada,
+   puntos como separadores, píldora naranja al pasar, iconos de línea blancos. Se retira lo que venía de TABOO
+   (serif Labrada, fichas rayadas, esquinas, palabra fantasma, lista enorme de categorías). */
+:root{--fl:'Bokor',var(--fd);--trk:.16em;--dot:.4em}
+/* Títulos de sección y de página: como las etiquetas del menú, a mayor tamaño */
+.sec[data-sec]>h2,main h1:not(.sr):not(.pdp h1),.sec>.row.sb>h2{font:400 clamp(20px,2.2vw,26px)/1.15 var(--fl);text-transform:uppercase;letter-spacing:var(--trk);color:var(--hd)}
+.pdp h1{letter-spacing:0}
+.sec[data-sec]>h2{gap:16px;margin:0 0 22px}
+.sec[data-sec]>h2::before,.sec[data-sec]>h2::after{background:var(--ac)}
+@media (max-width:899px){.sec[data-sec]>h2{font-size:clamp(17px,5vw,21px);letter-spacing:.12em;gap:10px}}
+/* Categorías: rejilla de píldoras negras, legible en cualquier pantalla */
+.catg{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px}
+.catg a{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;min-height:64px;padding:8px 18px 8px 8px;border-radius:999px;background:var(--hbg);border:1px solid var(--line);color:#fff;text-decoration:none;transition:background-color var(--d1) var(--ease-out),color var(--d1) var(--ease-out),border-color var(--d1),scale var(--d1) var(--ease-out)}
+.catg .ga{grid-row:1/3;width:48px;height:48px;border-radius:50%;background:#1E1717;display:grid;place-items:center;overflow:hidden}
+.catg .ga svg{width:70%;height:auto}
+.catg .cn{font:400 15px/1.2 var(--fl);text-transform:uppercase;letter-spacing:.14em;align-self:end}
+.catg .cc{font:500 12px/1.3 var(--fb);color:#B9B0B0;align-self:start}
+@media (hover:hover){.catg a:hover{background:var(--ac);border-color:var(--ac);color:var(--acx)}.catg a:hover .cc{color:var(--acx)}}
+.catg a:focus-visible{background:var(--ac);border-color:var(--ac);color:var(--acx)}
+.catg a:focus-visible .cc{color:var(--acx)}
+.catg a:active{scale:.97}
+@media (max-width:599px){.catg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.catg a{min-height:56px;padding:6px 12px 6px 6px;column-gap:9px}.catg .ga{width:42px;height:42px}.catg .cn{font-size:13px;letter-spacing:.1em}.catg .cc{font-size:11.5px}}
+@media (max-width:339px){.catg{grid-template-columns:minmax(0,1fr)}}
+html[data-theme="light"] .catg a{border-color:#000}
+/* Tarjetas: sin marco con esquinas ni filas rayadas; nombre, precio y datos separados por puntos */
+.pc::after{content:none}
+.pc{border-radius:12px;background:var(--hbg);border-color:var(--line)}
+.pc .tile{border-radius:8px}
+.pc .info{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:3px;padding:8px 2px 2px;font-size:12.5px;line-height:1.35}
+.pc .info .nm{font:600 15px/1.25 var(--fb);letter-spacing:0;min-height:2.5em;-webkit-line-clamp:2;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.pc .info .nm::before{content:none}
+.pc .info .pr{grid-row:1;grid-column:2;display:flex;flex-direction:column;align-items:flex-end}
+.pc .info .pr .price{font-weight:700;font-size:15px}
+.pc .info .meta{grid-column:1/-1;display:flex;align-items:center;min-width:0;color:var(--tx2);white-space:nowrap;overflow:hidden}
+.pc .info .meta>span{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.pc .info .meta>span+span::before{content:"";display:inline-block;width:var(--dot);height:var(--dot);border-radius:50%;background:currentColor;margin:0 7px 2px;opacity:.8;vertical-align:middle}
+.pc .info .ct,.pc .info .fmt{font-size:12.5px;text-transform:none;letter-spacing:0;color:inherit}
+.pc .info .pk{color:var(--warn)}
+html[data-theme="light"] .pc{background:var(--card)}
+/* Claims: iconos de línea como los del header, títulos con la letra del menú */
+.adv.clm .ci{border:0;width:28px;height:28px;color:var(--tx)}
+html[data-theme="light"] .adv.clm .ci{color:var(--tx)}
+.adv.clm h3{font:400 14px/1.2 var(--fl);letter-spacing:.14em;text-transform:uppercase;color:var(--hd);margin:4px 0 6px}
+.adv.clm .card{column-gap:14px}
+/* Manifiesto: banda negra como el header, palabras separadas por puntos */
+.mani{background:var(--hbg);color:#fff;border:0;border-radius:0;margin-inline:calc(-1*var(--gut));padding:clamp(56px,8vw,104px) var(--gut)}
+.mani .ghost{display:none}
+.mani .mt{color:#fff}
+.mani p{color:#CFC6C6}
+.dots{list-style:none;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:0;margin:0 0 18px;padding:0;font:400 14px var(--fl);letter-spacing:var(--trk);text-transform:uppercase;color:#fff}
+.dots li+li::before{content:"";display:inline-block;width:var(--dot);height:var(--dot);border-radius:50%;background:currentColor;margin:0 14px 3px;vertical-align:middle}
+/* Marcas: etiquetas como el menú */
+.brands a{font:400 15px var(--fl);letter-spacing:.14em;text-transform:uppercase;border-radius:999px;background:var(--hbg);color:#fff}
+@media (hover:hover){.brands a:hover{background:var(--ac);color:var(--acx);border-color:var(--ac)}}
+/* Pie: títulos de columna con el estilo del menú */
+#ft .fh{font:400 14px var(--fl);letter-spacing:var(--trk);text-transform:uppercase}
+/* Botones: píldora, como el resaltado del menú */
+.btn,.addb{border-radius:999px}
+.ib{border-radius:50%}
+.sec[data-sec]>h2::before,.sec[data-sec]>h2::after{background:currentColor;opacity:.9}
+/* Manifiesto a todo el ancho, como el header */
+.sec[data-sec="manifiesto"]{width:100vw;margin-left:calc(50% - 50vw)}
+.mani{margin-inline:0;padding-inline:max(12px,calc((100vw - 1240px)/2))}
+/* Marcas: píldoras de la altura del menú, no bloques */
+.brands a{height:auto;min-height:52px;aspect-ratio:auto;padding:10px 22px;display:flex;align-items:center;justify-content:center}
+/* Tema claro: las píldoras usan los colores del tema (antes quedaba texto blanco sobre blanco) */
+html[data-theme="light"] .catg a,html[data-theme="light"] .brands a{color:var(--tx);background:var(--bg)}
+html[data-theme="light"] .catg .cc{color:var(--tx2)}
+html[data-theme="light"] .catg .ga{background:var(--soft)}
+@media (hover:hover){html[data-theme="light"] .catg a:hover,html[data-theme="light"] .brands a:hover{background:var(--ac);color:var(--acx);border-color:var(--ac)}html[data-theme="light"] .catg a:hover .cc{color:var(--acx)}}
+/* El manifiesto es una banda negra en ambos temas, como el header */
+.mani{background:#0B0B0B}

@@ -3561,3 +3561,52 @@ a{text-underline-offset:.18em}
 @media (max-width:374px){#fbar .nm{flex:0 0 auto;overflow:visible;white-space:nowrap;text-overflow:clip;max-width:none}}
 @media (max-width:374px){#fbar{gap:8px;padding-left:10px;padding-right:10px}#fbar .tile{width:40px;height:40px;flex:none}}
 @media (max-width:339px){#fbar .tile{display:none}}
+/* ===================== v1.8 ===================== */
+/* Encabezados: cruz invertida a cada lado */
+:root{--ornm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 24'%3E%3Cpath d='M7 0v24M1.5 16.5h11' stroke='%23000' stroke-width='1.8' fill='none' stroke-linecap='square'/%3E%3C/svg%3E")}
+.sec[data-sec]>h2::before,.sec[data-sec]>h2::after{width:13px;height:22px;transform:none}
+@media (max-width:899px){.sec[data-sec]>h2::before,.sec[data-sec]>h2::after{width:11px;height:19px}}
+/* Armario: sin cruces y a todo el ancho del contenido */
+.catl a::before,.catl a::after{content:none}
+.cats6.catl{max-width:none!important;width:100%;margin:4px 0 0!important}
+.catl a{padding:6px 16px}
+/* Claims: franja rayada a todo el ancho del contenido, sin cajas */
+.adv.clm{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;max-width:none;width:100%;margin:0;padding:0;border-block:1px solid var(--line);justify-content:stretch}
+.adv.clm .card{flex:none;width:auto;height:auto;aspect-ratio:auto;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;column-gap:12px;row-gap:8px;align-items:start;justify-content:stretch;text-align:left;background:none;border:0;border-radius:0;padding:22px 22px 20px;color:var(--tx);overflow:visible;transition:background-color var(--d2) var(--ease-out),scale var(--d1) var(--ease-out)}
+.adv.clm .card+.card{border-left:1px solid var(--line)}
+.adv.clm .ci{grid-row:1/3;display:grid;place-items:center;width:40px;height:40px;border:1px solid color-mix(in srgb,var(--red-500) 55%,transparent);border-radius:50%;color:var(--red-500)}
+html[data-theme="light"] .adv.clm .ci{color:var(--red-300);border-color:color-mix(in srgb,var(--red-300) 45%,transparent)}
+.adv.clm .cb{min-width:0}
+.adv.clm h3{font:500 15px/1.15 var(--fs);text-transform:uppercase;letter-spacing:.06em;margin:2px 0 6px;color:var(--hd)}
+.adv.clm .cb .mut{font-size:13px;line-height:1.45;margin:0}
+.adv.clm .mi{grid-column:2;display:inline-flex;align-items:center;gap:4px;font:600 12.5px var(--fb);color:var(--lk);margin:0}
+.adv.clm .mi svg{transition:translate var(--d2) var(--ease-out)}
+@media (hover:hover){.adv.clm .card:hover{background:color-mix(in srgb,var(--card) 70%,transparent)}.adv.clm .card:hover .mi svg{translate:3px 0}}
+.adv.clm .card:active{scale:1;background:color-mix(in srgb,var(--card) 90%,transparent)}
+@media (max-width:899px){
+.adv.clm{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;width:auto;margin-inline:calc(-1*var(--gut));padding-inline:var(--gut);scroll-padding-inline:var(--gut);scrollbar-width:none;align-items:stretch}
+.adv.clm::-webkit-scrollbar{display:none}
+.adv.clm .card{flex:0 0 min(76%,300px);width:auto;scroll-snap-align:start;padding:16px 16px 14px}
+.adv.clm .card:first-child{padding-left:0}
+}
+/* Tarjetas de producto: todas iguales dentro de cada fila */
+.hs{align-items:stretch}
+.hs>.pc,.plist>.pc,.pc{height:auto;align-self:stretch}
+.pc .lk{flex:0 0 auto}
+.pc .buy{margin-top:auto}
+.pc .s2 .pk{color:var(--warn)}
+@media (max-width:899px){.sec[data-sec]>h2{font-size:clamp(16px,5vw,22px);letter-spacing:.05em}}
+/* Alineación óptica de la cabecera: el dibujo de los iconos (no su caja de 44 px) cae en el borde del contenido */
+@media (max-width:899px){#mrow{padding-left:max(1px,calc(var(--gut) - 11px));padding-right:max(1px,calc(var(--gut) - 11px))}}
+@media (max-width:374px){#mrow{padding-left:max(1px,calc(var(--gut) - 9px));padding-right:max(1px,calc(var(--gut) - 9px))}}
+@media (min-width:900px){#mrow{padding-right:max(1px,calc(var(--gut) - 11px))}}
+.hs>div{display:flex;flex-direction:column}
+.hs>div>.pc{flex:1 1 auto}
+/* Filas de la ficha de una sola línea, para que todas las tarjetas midan lo mismo */
+.pc .s2>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pc .s2>span:first-child{flex:0 1 auto}
+.pc .s2>span:last-child{flex:1 1 0;text-align:right}
+@media (max-width:359px){#plist .grid{grid-template-columns:minmax(0,1fr)!important}}
+/* Rejilla de la tienda a dos columnas en móvil: la talla ocupa su propia fila para que se lea */
+@media (max-width:479px){#plist .pc .buy .r1{flex-wrap:wrap}#plist .pc .buy select{flex:1 1 100%}#plist .pc .buy .qty{flex:1 1 100%}}
+@media (max-width:479px){#plist .pc .buy .qty{display:flex;justify-content:space-between}#plist .pc .buy .qty input{flex:1 1 auto;min-width:0;text-align:center}}

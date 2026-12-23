@@ -247,3 +247,10 @@ AFTER.producto=()=>{const p=PM[route().a];if(!p)return;seen(p.id);const bb=$('#b
  const g=$('#gal');if(g)g.addEventListener('scroll',()=>{const i=Math.round(g.scrollLeft/g.clientWidth);$$('.gal .th button').forEach((b,k)=>{if(k===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})});
  $$('.bar i').forEach(e=>setTimeout(()=>e.style.transform=`scaleX(${(+e.dataset.w||0)/100})`,50));
  const dl=$('#calcd');if(dl)dl.addEventListener('toggle',()=>{});}
+
+/* Hero al bajar sin scroll-timeline (Safari antiguo, Firefox): misma animación con --hp */
+(function(){if(CSS.supports&&CSS.supports('animation-timeline: scroll()'))return;let raf=0;
+ const upd=()=>{raf=0;const h=document.querySelector('.sec[data-v="1"] .hero');if(!h)return;h.classList.add('jsfade');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){h.style.setProperty('--hp',0);return}
+  const p=Math.min(1,Math.max(0,scrollY/(innerHeight*.6)));h.style.setProperty('--hp',p.toFixed(3))};
+ addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(upd)},{passive:true});addEventListener('hashchange',()=>setTimeout(upd,60));setTimeout(upd,300)})();

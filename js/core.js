@@ -22,6 +22,7 @@ function loadState(){let saved=null;try{const r=localStorage.getItem(KEY);if(r)s
  if(saved&&saved.version&&saved.version<THEME_V){d.versions.forEach(v=>{if(!S.versions.find(x=>x.v===v.v))S.versions.push(v)});S.versions.sort((a,b)=>b.v.localeCompare(a.v,'en',{numeric:true}));
   const n=S.notes.find(x=>x.id==='n2');if(n&&n.estado==='pendiente'){n.estado='hecha';n.resueltaEn='0.3'}
   if(saved.version<'0.7'){S.cfg.home.slider=d.cfg.home.slider;S.cfg.home.destacados=d.cfg.home.destacados;S.cfg.home.marcas=d.cfg.home.marcas;S.cfg.tienda=d.cfg.tienda;S.cfg.pagina.nosotros=d.cfg.pagina.nosotros;S.cfg.ficha=d.cfg.ficha;S.cfg.home.ventajas=d.cfg.home.ventajas}
+  if(saved.version<'2.2'){}
   if(saved.version<'2.1'){try{localStorage.removeItem('clothshop.homevar');localStorage.removeItem('clothshop.vsel')}catch(e){}}
   if(saved.version<'2.0'){}
   if(saved.version<'1.9'){}

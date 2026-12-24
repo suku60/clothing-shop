@@ -22,6 +22,9 @@ function loadState(){let saved=null;try{const r=localStorage.getItem(KEY);if(r)s
  if(saved&&saved.version&&saved.version<THEME_V){d.versions.forEach(v=>{if(!S.versions.find(x=>x.v===v.v))S.versions.push(v)});S.versions.sort((a,b)=>b.v.localeCompare(a.v,'en',{numeric:true}));
   const n=S.notes.find(x=>x.id==='n2');if(n&&n.estado==='pendiente'){n.estado='hecha';n.resueltaEn='0.3'}
   if(saved.version<'0.7'){S.cfg.home.slider=d.cfg.home.slider;S.cfg.home.destacados=d.cfg.home.destacados;S.cfg.home.marcas=d.cfg.home.marcas;S.cfg.tienda=d.cfg.tienda;S.cfg.pagina.nosotros=d.cfg.pagina.nosotros;S.cfg.ficha=d.cfg.ficha;S.cfg.home.ventajas=d.cfg.home.ventajas}
+  if(saved.version<'2.4'){/* catálogo nuevo: solo las prendas con foto real de Disobedient, Humo Negro y Animatics */
+   S.cfg.home.destacados=d.cfg.home.destacados;S.cfg.home.marcas=d.cfg.home.marcas;S.cfg.pagina.estilistas=d.cfg.pagina.estilistas;S.cfg.home.resenas=d.cfg.home.resenas;
+   S.stock={};S.fichas={};S.alerts=[];S.undo=null;Object.values(S.data||{}).forEach(u=>{if(!u||typeof u!=='object')return;u.cart=[];u.coupon='';['fav','recent','pins','alert'].forEach(k=>{if(Array.isArray(u[k]))u[k]=[]})})}
   if(saved.version<'2.2'){}
   if(saved.version<'2.1'){try{localStorage.removeItem('clothshop.homevar');localStorage.removeItem('clothshop.vsel')}catch(e){}}
   if(saved.version<'2.0'){}
@@ -83,8 +86,8 @@ function guideFix(p){const g=GUIDE[p.t==='b'?'b':'t'];S.fichas[p.id]=Object.assi
 /* ---------- ilustración ---------- */
 /* Foto de producto con su skeleton: el hueco ya tiene el tamaño final (aspect-ratio del contenedor),
    el skeleton se ve mientras carga y desaparece al llegar la foto. Sin foto, el dibujo de siempre. */
-const pimg=(src,alt,eager)=>`<img class="pim" src="${esc(src)}" alt="${esc(alt)}" width="768" height="1024" decoding="async" ${eager?'fetchpriority="high"':'loading="lazy"'} onload="this.classList.add('ok')" onerror="this.classList.add('ok','err')"><span class="skl" aria-hidden="true"></span>`;
-const art=(p,hex,c)=>p.img&&!c?pimg(p.img,p.n):`<svg viewBox="0 0 100 120" role="img" aria-label="${esc(p.n)}"><path d="${SHAPE[c||p.c]||SHAPE.camisetas}" fill="${hex}" style="stroke:var(--gs)" stroke-opacity=".6" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+const pimg=(src,alt,eager,sizes,cls)=>`<img class="pim${cls?' '+cls:''}" src="${esc(src)}" srcset="${esc(src.replace(/\.webp$/,'-s.webp'))} 384w, ${esc(src)} 768w" sizes="${sizes||'(max-width:600px) 50vw, 300px'}" alt="${esc(alt)}" width="768" height="1024" decoding="async" ${eager?'fetchpriority="high"':'loading="lazy"'} onload="this.classList.add('ok')" onerror="this.classList.add('ok','err')"><span class="skl" aria-hidden="true"></span>`;
+const art=(p,hex,c,sizes)=>p.img&&!c?pimg(p.img,p.n,0,sizes):`<svg viewBox="0 0 100 120" role="img" aria-label="${esc(p.n)}"><path d="${SHAPE[c||p.c]||SHAPE.camisetas}" fill="${hex}" style="stroke:var(--gs)" stroke-opacity=".6" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 const tint=hex=>`color-mix(in srgb,${hex} 22%,var(--card))`;
 const colHex=n=>COL[n]||'#999';
 

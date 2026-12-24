@@ -3855,6 +3855,70 @@ html[data-theme="light"]{--skb:#ECE6E1;--skh:rgba(255,255,255,.6)}
 @media (prefers-reduced-motion:reduce){.skl::after,.pc.sk .tile::before{animation:none}}
 /* La foto ocupa siempre el hueco de su contenedor (tarjeta, ficha, mosaico, banner), venga de donde venga */
 :has(>.pim){position:relative;overflow:hidden}
-:has(>.pim)>.pim{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;transform:none!important;object-fit:contain;margin:0!important}
+:has(>.pim)>.pim{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;object-fit:contain;margin:0!important}
 .full>.pim{object-fit:cover!important}
 .ga>.skl,.full>.skl{border-radius:inherit}
+/* ===================== v2.4 · catálogo con fotos reales · galería 3:4 =====================
+   Todas las fotos son 3:4 sobre blanco puro. El hueco que las contiene es blanco en los dos
+   temas, así la foto se funde con su tarjeta y el skeleton se parece a lo que viene. */
+:root{--ph:#FFFFFF;--phsk:#EEECE9;--phsh:rgba(255,255,255,.75)}
+.tile:has(>.pim),.gal .trk>div:has(>.pim),.gal .th button:has(>.pim),.ga:has(>.pim),.full:has(>.pim){background:var(--ph)!important}
+.skl{background:var(--phsk)}
+.skl::after{background:linear-gradient(100deg,transparent 30%,var(--phsh) 50%,transparent 70%)}
+/* Tarjetas: la foto manda la proporción */
+.tile{aspect-ratio:3/4}
+.tile>.pim{padding:4%;box-sizing:border-box}
+/* Galería de la ficha a 3:4 */
+.gal .trk>div{aspect-ratio:3/4;background:var(--ph)}
+.gal .trk>div>.pim{padding:3%;box-sizing:border-box}
+.gal .th button{width:60px;height:80px;padding:0;overflow:hidden;position:relative}
+.gal .th button>.pim{padding:2px;box-sizing:border-box}
+/* Detalle: la misma foto ampliada a la zona del pecho/gráfica */
+.pim.det{object-fit:cover!important;scale:2;transform-origin:50% 36%;padding:0!important}
+.gal [data-zoom]>.pim{transition:transform var(--d2) var(--ease-out)}
+.gal [data-zoom]:has(>.pim){cursor:zoom-in}
+.gal .tags{z-index:2}.gal .zm{z-index:2}
+/* Ficha en escritorio: la galería no pasa del alto de la pantalla y acompaña al bajar */
+@media (min-width:900px){
+ .pdp .pa{align-self:start;position:sticky;top:calc(var(--hh,120px) + 16px)}
+ .gal{max-width:min(100%,calc((100svh - var(--hh,120px) - 140px) * .75));margin-inline:auto}
+}
+/* Foto ampliada */
+.zmbox{max-width:520px;margin:12px auto;background:var(--soft);border-radius:12px;padding:12px}
+.zmbox.ph{background:var(--ph);padding:0;overflow:hidden;max-width:min(560px,100%)}
+.zmbox .zmi{display:block;width:100%;height:auto;aspect-ratio:3/4}
+/* Barra fija y cesta: miniatura 3:4 */
+#fbar .tile{aspect-ratio:3/4;height:auto;width:42px}
+.dl .tile{aspect-ratio:3/4!important;height:auto!important}
+/* Mosaico de categorías con foto: ficha blanca, la prenda a la derecha y el nombre en tinta negra
+   abajo a la izquierda. La foto lleva su fondo blanco, así que la ficha también; funciona igual en
+   los dos temas y repite el lenguaje de las tarjetas de producto. */
+.sec[data-sec="descubre"] .catg a:has(.pim){background:var(--ph)!important;border-color:transparent!important;color:#0B0B0B!important}
+.sec[data-sec="descubre"] .catg a:has(.pim) .ga{background:var(--ph)!important}
+.sec[data-sec="descubre"] .catg .ga>.pim{inset:6% 3% 6% auto!important;width:58%!important;height:88%!important;padding:0;transition:scale var(--d3) var(--ease-out)}
+.sec[data-sec="descubre"] .catg li:first-child .ga>.pim{width:62%!important}
+.sec[data-sec="descubre"] .catg .ga>.skl{left:auto;width:58%}
+.sec[data-sec="descubre"] .catg a:has(.pim) .cn{color:#0B0B0B;max-width:44%;line-height:1.05;text-wrap:balance}
+.sec[data-sec="descubre"] .catg a:has(.pim) .cc{color:#5A5550}
+@media (hover:hover){
+ .sec[data-sec="descubre"] .catg a:has(.pim):hover .ga>.pim{scale:1.05}
+ .sec[data-sec="descubre"] .catg a:has(.pim):hover{background:var(--ph)!important;box-shadow:inset 0 0 0 2px var(--ac)}
+ .sec[data-sec="descubre"] .catg a:has(.pim):hover .cn,.sec[data-sec="descubre"] .catg a:has(.pim):hover .cc{color:#0B0B0B}
+}
+.sec[data-sec="descubre"] .catg a:has(.pim):focus-visible{background:var(--ph)!important;box-shadow:inset 0 0 0 3px var(--ac);color:#0B0B0B!important}
+.sec[data-sec="descubre"] .catg a:has(.pim):focus-visible .cc{color:#5A5550}
+/* Muro de marcas: un nombre de marca nunca se parte */
+.sec[data-sec="marcas"][data-v="3"] .brands a{white-space:nowrap}
+.sec[data-sec="descubre"] .catg a:has(.pim) .cn{position:absolute!important;left:16px;bottom:40px;right:auto;text-align:left;margin:0}
+.sec[data-sec="descubre"] .catg a:has(.pim) .cc{position:absolute!important;left:16px;bottom:16px;margin:0}
+.sec[data-sec="descubre"] .catg li:first-child a:has(.pim) .cn{bottom:44px;left:20px}
+.sec[data-sec="descubre"] .catg li:first-child a:has(.pim) .cc{left:20px;bottom:20px}
+/* Banner de la tienda con fotos: fila de novedades sobre blanco, cada prenda entera */
+.hero .sl.i3 .full.lineup{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:0;padding:4% 3% 4%;background:var(--ph)!important}
+.full.lineup .lu{position:relative;aspect-ratio:3/4;display:block;overflow:hidden}
+.full.lineup .lu>.pim{padding:2%;box-sizing:border-box}
+@media (max-width:699px){.hero .sl.i3 .full.lineup{grid-template-columns:repeat(2,minmax(0,1fr));padding:2% 4% 18%}.full.lineup .lu:nth-child(n+3){display:none}}
+.hero .art:has(>.pim){position:relative;background:var(--ph);aspect-ratio:3/4;border-radius:14px;overflow:hidden}
+.hero .sl.i3 .full.lineup{place-items:center stretch}.full.lineup .lu{width:100%;max-height:100%}
+.hero .sl.i3 .full.lineup{padding:24px 3% 120px}@media (max-width:699px){.hero .sl.i3 .full.lineup{padding:16px 4% 104px}}
+@media (max-width:699px){.sec[data-sec="marcas"][data-v="3"] .brands a{display:block;font-size:clamp(26px,10.5vw,60px);line-height:1.15}.sec[data-sec="marcas"][data-v="3"] .brands a::after{content:none!important}}

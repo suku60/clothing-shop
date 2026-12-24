@@ -81,7 +81,10 @@ function guideStatus(p){const g=guideOf(p);if(g.none)return'sin';if(!g.raw)retur
 function guideFix(p){const g=GUIDE[p.t==='b'?'b':'t'];S.fichas[p.id]=Object.assign(S.fichas[p.id]||{},{guiaFix:1});return g.rows}
 
 /* ---------- ilustración ---------- */
-const art=(p,hex,c)=>`<svg viewBox="0 0 100 120" role="img" aria-label="${esc(p.n)}"><path d="${SHAPE[c||p.c]||SHAPE.camisetas}" fill="${hex}" style="stroke:var(--gs)" stroke-opacity=".6" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+/* Foto de producto con su skeleton: el hueco ya tiene el tamaño final (aspect-ratio del contenedor),
+   el skeleton se ve mientras carga y desaparece al llegar la foto. Sin foto, el dibujo de siempre. */
+const pimg=(src,alt,eager)=>`<img class="pim" src="${esc(src)}" alt="${esc(alt)}" width="768" height="1024" decoding="async" ${eager?'fetchpriority="high"':'loading="lazy"'} onload="this.classList.add('ok')" onerror="this.classList.add('ok','err')"><span class="skl" aria-hidden="true"></span>`;
+const art=(p,hex,c)=>p.img&&!c?pimg(p.img,p.n):`<svg viewBox="0 0 100 120" role="img" aria-label="${esc(p.n)}"><path d="${SHAPE[c||p.c]||SHAPE.camisetas}" fill="${hex}" style="stroke:var(--gs)" stroke-opacity=".6" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
 const tint=hex=>`color-mix(in srgb,${hex} 22%,var(--card))`;
 const colHex=n=>COL[n]||'#999';
 

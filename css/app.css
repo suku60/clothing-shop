@@ -3819,3 +3819,42 @@ html[data-theme="light"] .catg .ga{background:var(--soft)}
 /* Emil: lo que se repite al pasar el ratón no pasa de 250 ms */
 .sec[data-sec="descubre"][data-v="1"] .catg .ga svg{transition:scale 240ms var(--ease-out)}
 .brands a:active{opacity:.75}
+/* ===================== v2.3 · skeletons medidos =====================
+   Regla (Emil, fix-layout-shift): el skeleton mide lo mismo que el contenido real. Las fotos reservan su
+   hueco con el aspect-ratio del contenedor; las barras de texto van dentro de su line-height; el brillo
+   solo aparece si la carga pasa de 300 ms. */
+:root{--skb:#211C1C;--skh:rgba(255,255,255,.07)}
+html[data-theme="light"]{--skb:#ECE6E1;--skh:rgba(255,255,255,.6)}
+@keyframes skm{to{translate:100% 0}}
+/* Foto de producto */
+.tile .pim{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 200ms var(--ease-out)}
+.tile .pim.ok{opacity:1}
+.tile .pim.err{display:none}
+.tile:has(.pim.ok:not(.err)){background:#fff}
+.skl{position:absolute;inset:0;background:var(--skb);overflow:hidden;pointer-events:none;transition:opacity 200ms var(--ease-out)}
+.pim.ok+.skl{opacity:0}
+.skl::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,var(--skh) 50%,transparent 70%);translate:-100% 0;animation:skm 1.3s var(--ease-io) 300ms infinite}
+.pim.ok+.skl::after{animation:none}
+/* Figura del hero mientras carga: el hueco ya está reservado por su aspect-ratio */
+.hero .hcw .hc{transition:opacity 260ms var(--ease-out)}
+.hero .hcw .hc:not(.ok){opacity:0}
+/* Tarjeta en estado de carga: la misma tarjeta, con barras en lugar de texto */
+.pc.sk{pointer-events:none;user-select:none}
+.pc.sk .tile{background:var(--skb)!important;overflow:hidden}
+.pc.sk .tile>*{visibility:hidden}
+.pc.sk .tile::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,transparent 30%,var(--skh) 50%,transparent 70%);translate:-100% 0;animation:skm 1.3s var(--ease-io) 300ms infinite}
+.pc.sk .nm,.pc.sk .price,.pc.sk .meta>span{color:transparent!important;-webkit-text-fill-color:transparent}
+.pc.sk .nm::before,.pc.sk .meta>span+span::before{visibility:hidden}
+/* Una barra de 0,72em centrada en cada línea (alto de línea completo = mismo alto que el texto real) */
+.pc.sk .nm,.pc.sk .price,.pc.sk .meta>span{background:repeating-linear-gradient(to bottom,transparent 0 calc((1lh - .72em)/2),var(--skb) calc((1lh - .72em)/2) calc((1lh + .72em)/2),transparent calc((1lh + .72em)/2) 1lh);border-radius:4px}
+.pc.sk .nm{-webkit-box-orient:vertical;width:92%}
+.pc.sk .meta>span:first-child{width:9ch}
+.pc.sk .buy :is(select,button,input,.qty){color:transparent!important;background:var(--skb)!important;border-color:var(--skb)!important}
+.pc.sk .buy :is(select,button,input,.qty)>*,.pc.sk .buy svg{visibility:hidden}
+.pc.sk .fav,.pc.sk .tag{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.skl::after,.pc.sk .tile::before{animation:none}}
+/* La foto ocupa siempre el hueco de su contenedor (tarjeta, ficha, mosaico, banner), venga de donde venga */
+:has(>.pim){position:relative;overflow:hidden}
+:has(>.pim)>.pim{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;transform:none!important;object-fit:contain;margin:0!important}
+.full>.pim{object-fit:cover!important}
+.ga>.skl,.full>.skl{border-radius:inherit}

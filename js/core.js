@@ -49,7 +49,7 @@ const DEFD=()=>({fav:[],cart:[],alert:[],sizes:{t:'M',b:'40'},recent:[],addr:[],
 const D=()=>{const d=S.data[S.me]||(S.data[S.me]={});const b=DEFD();for(const k in b){if(d[k]===undefined||(Array.isArray(b[k])&&!Array.isArray(d[k])))d[k]=b[k]}return d};
 const hash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)};
 const bump=v=>{const a=v.split('.');return a[0]+'.'+(+a[1]+1)};
-const wide=()=>window.matchMedia('(min-width:900px)').matches;
+const wide=()=>window.matchMedia('(min-width:1025px)').matches;
 
 /* ---------- variables de texto ---------- */
 const tel=id=>S.cfg.tel.find(t=>t.id===id)||S.cfg.tel[0];
